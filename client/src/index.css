@@ -1,4 +1,9 @@
+
 @import "tailwindcss";
+
+/* ==============================
+   GLOBAL STYLES
+============================== */
 
 * {
   box-sizing: border-box;
@@ -25,3 +30,146 @@ img {
   display: block;
   max-width: 100%;
 }
+
+/* ==============================
+   PREMIUM ANIMATIONS
+============================== */
+
+/* Fade Up Animation */
+@keyframes premiumFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fade Left Animation */
+@keyframes premiumFadeLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Fade Right Animation */
+@keyframes premiumFadeRight {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Floating Animation */
+@keyframes premiumFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Glow Animation */
+@keyframes premiumGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(181, 33, 37, 0);
+  }
+
+  50% {
+    box-shadow: 0 8px 30px rgba(181, 33, 37, 0.25);
+  }
+}
+
+/* Zoom Animation */
+@keyframes premiumZoom {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==============================
+   ANIMATION CLASSES
+============================== */
+
+.premium-fade-up {
+  animation: premiumFadeUp 0.9s ease both;
+}
+
+.premium-fade-left {
+  animation: premiumFadeLeft 0.9s ease both;
+}
+
+.premium-fade-right {
+  animation: premiumFadeRight 0.9s ease both;
+}
+
+.premium-zoom {
+  animation: premiumZoom 0.8s ease both;
+}
+
+.floating-animation {
+  animation: premiumFloat 4s ease-in-out infinite;
+}
+
+.glow-animation {
+  animation: premiumGlow 3s ease-in-out infinite;
+}
+
+/* ==============================
+   SCROLL REVEAL
+============================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==============================
+   PREMIUM CARD HOVER
+============================== */
+
+.premium-card {
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.premium-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* ==============================
+   PREMIUM IMAGE HOVER
+============================== */
+

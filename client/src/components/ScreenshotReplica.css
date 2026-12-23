@@ -1,0 +1,309 @@
+.replica-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #100e11;
+  color: #f5f1f2;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.replica-page * {
+  box-sizing: border-box;
+}
+
+/* WIDER FEATURE CONTAINER */
+
+.replica-features {
+  width: 90%;
+  max-width: 1400px;
+  margin: auto;
+  padding: 45px 0 40px;
+}
+
+.replica-heading {
+  margin-bottom: 30px;
+}
+
+.replica-heading h2 {
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 750;
+  margin: 0;
+}
+
+/* FEATURE ROWS */
+
+.replica-feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: center;
+  margin-bottom: 45px;
+}
+
+/* BIG FOOD IMAGES */
+
+.replica-image-wrap {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid #493039;
+  background: #1a171b;
+}
+
+.replica-image-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.replica-image-wrap:hover img {
+  transform: scale(1.04);
+}
+
+.replica-image-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 12px;
+  background: rgba(35, 13, 22, 0.94);
+  color: #f7dfe3;
+  font-size: 11px;
+  border-top: 1px solid #7b2638;
+}
+
+/* FEATURE TEXT */
+
+.replica-feature-content {
+  padding: 10px 0;
+  min-width: 0;
+}
+
+.replica-label {
+  display: inline-block;
+  background: #a9233b;
+  color: #fff;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.replica-feature-content h3 {
+  color: #fff;
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 750;
+  margin: 0 0 13px;
+}
+
+.replica-feature-content p {
+  color: #bcb5bb;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 15px;
+}
+
+.replica-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.replica-benefits div {
+  color: #d3cbd0;
+  font-size: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #383039;
+}
+
+/* SECOND FEATURE */
+
+.replica-feature-reverse {
+  margin-top: 35px;
+  margin-bottom: 0;
+}
+
+.replica-second-image {
+  height: 320px;
+}
+
+/* MEALS SECTION */
+
+.replica-meals {
+  width: 100%;
+  border-top: 1px solid #49232f;
+  border-bottom: 1px solid #49232f;
+  padding: 48px 5% 55px;
+  background: #100e11;
+}
+
+.replica-meals-heading {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+.replica-meals-heading h2 {
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 750;
+  color: #fff;
+  margin: 0;
+}
+
+.replica-meals-heading a {
+  color: #e7b7c0;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* BIGGER FOOD CARDS */
+
+.replica-meal-grid {
+  width: 100%;
+  max-width: 1400px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.replica-meal-card {
+  min-width: 0;
+  background: #19161b;
+  border: 1px solid #49303a;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+.replica-meal-card:hover {
+  transform: translateY(-5px);
+  border-color: #a92b43;
+}
+
+.replica-meal-image {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+}
+
+.replica-meal-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.replica-meal-card:hover .replica-meal-image img {
+  transform: scale(1.05);
+}
+
+.replica-meal-info {
+  padding: 14px;
+}
+
+.replica-meal-info span {
+  color: #e45b6d;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.replica-meal-info h3 {
+  color: #f7f1f3;
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 9px 0 6px;
+}
+
+.replica-meal-info p {
+  color: #a9a1a7;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .replica-features {
+    width: 92%;
+  }
+
+  .replica-image-wrap,
+  .replica-second-image {
+    height: 260px;
+  }
+
+  .replica-meal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .replica-meal-image {
+    height: 190px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 520px) {
+  .replica-features {
+    width: 92%;
+    padding-top: 30px;
+  }
+
+  .replica-feature {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 35px;
+  }
+
+  .replica-feature-reverse .replica-feature-content {
+    order: 1;
+  }
+
+  .replica-feature-reverse .replica-second-image {
+    order: 2;
+  }
+
+  .replica-image-wrap,
+  .replica-second-image {
+    height: 230px;
+  }
+
+  .replica-feature-content h3 {
+    font-size: 21px;
+  }
+
+  .replica-feature-content p {
+    font-size: 12px;
+  }
+
+  .replica-meals {
+    padding: 30px 4%;
+  }
+
+  .replica-meals-heading h2 {
+    font-size: 19px;
+  }
+
+  .replica-meal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .replica-meal-image {
+    height: 160px;
+  }
+}
