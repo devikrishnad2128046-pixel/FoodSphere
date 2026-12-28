@@ -1,6 +1,15 @@
-import React from "react";
-import Navbar from "../components/Navbar";
 
+import mailIcon from "../assets/icons/contact-mail.svg";
+import phoneIcon from "../assets/icons/contact-phone.svg";
+import locationIcon from "../assets/icons/contact-map-pin.svg";
+import clockIcon from "../assets/icons/contact-clock.svg";
+import userIcon from "../assets/icons/contact-user.svg";
+import subjectIcon from "../assets/icons/contact-file-text.svg";
+import messageIcon from "../assets/icons/contact-message-square.svg";
+import sendIcon from "../assets/icons/contact-send.svg";
+import supportIcon from "../assets/icons/contact-headphones.svg";
+
+import React from "react";
 function ContactPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -10,22 +19,22 @@ function ContactPage() {
 
   const contactDetails = [
     {
-      icon: "✉",
+      icon: mailIcon,
       title: "Email Address",
       detail: "support@foodsphere.com",
     },
     {
-      icon: "☎",
+      icon: phoneIcon,
       title: "Phone Number",
       detail: "+91 98765 43210",
     },
     {
-      icon: "⌖",
+      icon: locationIcon,
       title: "Our Location",
       detail: "Kerala, India",
     },
     {
-      icon: "◷",
+      icon: clockIcon,
       title: "Working Hours",
       detail: "Mon - Sat | 9 AM - 6 PM",
     },
@@ -91,7 +100,7 @@ function ContactPage() {
         }
       `}</style>
 
-      <Navbar />
+      
 
       {/* HERO SECTION */}
       <section className="relative overflow-hidden px-6 py-20 md:py-28">
@@ -183,7 +192,13 @@ function ContactPage() {
               >
 
                 <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-red-600/15 text-3xl text-red-500">
-                  {item.icon}
+                  
+    <img
+      src={item.icon}
+      alt=""
+      className="h-8 w-8 transition-transform duration-300 hover:scale-125"
+    />
+    
                 </div>
 
                 <h3 className="mb-3 text-xl font-bold">
@@ -209,7 +224,10 @@ function ContactPage() {
           <div className="contact-fade flex flex-col justify-center">
 
             <p className="mb-5 tracking-[5px] text-red-500">
-              SEND US A MESSAGE
+              <span className="inline-flex items-center gap-3">
+         <img src={supportIcon} alt="" className="h-6 w-6" />
+         SEND US A MESSAGE
+       </span>
             </p>
 
             <h2 className="text-4xl font-extrabold leading-tight md:text-5xl">
@@ -245,7 +263,12 @@ function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <img
+                    src={userIcon}
+                    alt=""
+                    className="h-5 w-5"
+                  />
                   Your Name
                 </label>
 
@@ -258,7 +281,12 @@ function ContactPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <img
+                    src={mailIcon}
+                    alt=""
+                    className="h-5 w-5"
+                  />
                   Email Address
                 </label>
 
@@ -271,7 +299,12 @@ function ContactPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <img
+                    src={subjectIcon}
+                    alt=""
+                    className="h-5 w-5"
+                  />
                   Subject
                 </label>
 
@@ -284,7 +317,12 @@ function ContactPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <img
+                    src={messageIcon}
+                    alt=""
+                    className="h-5 w-5"
+                  />
                   Your Message
                 </label>
 
@@ -300,7 +338,16 @@ function ContactPage() {
                 type="submit"
                 className="contact-button w-full rounded-xl bg-red-600 p-4 font-bold text-white"
               >
-                Send Message →
+                
+    <span className="flex items-center justify-center gap-3">
+      Send Message
+      <img
+        src={sendIcon}
+        alt=""
+        className="h-5 w-5 brightness-0 invert"
+      />
+    </span>
+    
               </button>
 
             </form>

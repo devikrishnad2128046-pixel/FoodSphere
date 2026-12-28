@@ -173,3 +173,26 @@ img {
    PREMIUM IMAGE HOVER
 ============================== */
 
+/* ==============================
+   GLOBAL BUTTON COLOUR
+============================== */
+
+button {
+  background-color: #E72E3C;
+  color: #ffffff;
+  border: 1px solid #E72E3C;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: #B7192A;
+  border-color: #B7192A;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(231, 46, 60, 0.25);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -3,15 +3,22 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import LandingPage from "./pages/landingPage";
 import AboutPage from "./pages/AboutPage";
+import BlogPage from "./pages/BlogPage";
 import LoginPage from "./pages/Loginpage";
 import RegisterPage from "./pages/Registerpage";
 import ContactPage from "./pages/ContactPage";
 import Navbar from "./components/Navbar";
+import BlogDetails from "./pages/BlogDetails";
+import CartPage from "./pages/CartPage";
+import FoodMenu from "./pages/FoodMenu";
+import FoodRescue from "./pages/FoodRescue";
+
+import { CartProvider } from "./context/CartContext";
 
 function GetStartedPage() {
   return (
     <>
-      <Navbar />
+      
       <div className="min-h-screen bg-[#100e11] text-white flex items-center justify-center">
         <h1 className="text-4xl font-bold">Get Started Page</h1>
       </div>
@@ -21,21 +28,34 @@ function GetStartedPage() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
+    <CartProvider>
+      <BrowserRouter>
+        <Navbar overlay />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
 
-        <Route path="/about" element={<AboutPage />} />
+          <Route path="/food-menu" element={<FoodMenu />} />
 
-        <Route path="/contact" element={<ContactPage />} />
+          <Route path="/food-rescue" element={<FoodRescue />} />
 
-        <Route path="/login" element={<LoginPage />} />
+          <Route path="/about" element={<AboutPage />} />
 
-        <Route path="/register" element={<RegisterPage />} />
+          <Route path="/blog" element={<BlogPage />} />
 
-        <Route path="/get-started" element={<GetStartedPage />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="/blog/:id" element={<BlogDetails />} />
+
+          <Route path="/contact" element={<ContactPage />} />
+
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route path="/get-started" element={<GetStartedPage />} />
+
+          <Route path="/cart" element={<CartPage />} />
+        </Routes>
+      </BrowserRouter>
+    </CartProvider>
   );
 }
 

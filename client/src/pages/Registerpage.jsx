@@ -1,5 +1,7 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 function RegisterPage() {
   const navigate = useNavigate();
@@ -8,18 +10,63 @@ function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [errors, setErrors] = useState({});
+  const [success, setSuccess] = useState("");
+
+  const passwordStrength =
+    password.length === 0
+      ? 0
+      : password.length < 6
+      ? 1
+      : password.length < 8
+      ? 2
+      : /[A-Z]/.test(password) &&
+        /[0-9]/.test(password) &&
+        /[^A-Za-z0-9]/.test(password)
+      ? 4
+      : 3;
 
   const handleRegister = (e) => {
     e.preventDefault();
 
-    if (password.length < 6) {
-      alert("Password must contain at least 6 characters!");
-      return;
+    setErrors({});
+    setSuccess("");
+
+    const newErrors = {};
+
+    if (!name.trim()) {
+      newErrors.name = "Please enter your full name";
     }
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email.trim()) {
+      newErrors.email = "Email address is required";
+    } else if (!emailPattern.test(email.trim())) {
+      newErrors.email = "Enter a valid email address";
+    }
+
+    if (!password) {
+      newErrors.password = "Password is required";
+    } else if (password.length < 6) {
+      newErrors.password =
+        "Password must contain at least 6 characters";
+    }
+
+    if (!confirmPassword) {
+      newErrors.confirmPassword =
+        "Please confirm your password";
+    } else if (password !== confirmPassword) {
+      newErrors.confirmPassword =
+        "Passwords do not match";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
 
@@ -28,17 +75,21 @@ function RegisterPage() {
     );
 
     const existingUser = users.find(
-      (user) => user.email === email
+      (user) =>
+        user.email.toLowerCase() ===
+        email.trim().toLowerCase()
     );
 
     if (existingUser) {
-      alert("This email is already registered!");
+      setErrors({
+        email: "This email is already registered!",
+      });
       return;
     }
 
     const newUser = {
-      name,
-      email,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
       password,
     };
 
@@ -49,423 +100,504 @@ function RegisterPage() {
       JSON.stringify(users)
     );
 
-    alert("Account created successfully!");
+    setSuccess(
+      "Account created successfully! Redirecting to login..."
+    );
 
-    navigate("/login");
+    setTimeout(() => {
+      navigate("/login");
+    }, 1200);
   };
 
   return (
-    <div className="auth-page">
+    <main className="relative min-h-screen bg-[#100d10] text-white flex items-center justify-center px-4 py-10 overflow-hidden">
 
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+      {/* BACKGROUND GLOW */}
 
-        .auth-page {
-          min-height: 100vh;
-          background: #100c0e;
-          color: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 35px 20px;
-          font-family: 'Poppins', sans-serif;
-          position: relative;
-          overflow: hidden;
-        }
+      <motion.div
+        animate={{
+          scale: [1, 1.2, 1],
+          x: [0, 40, 0],
+        }}
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="absolute -top-40 -left-40 w-[450px] h-[450px] rounded-full bg-red-600/20 blur-[130px] pointer-events-none"
+      />
 
-        .auth-page * {
-          box-sizing: border-box;
-        }
+      <motion.div
+        animate={{
+          scale: [1.1, 1, 1.1],
+          y: [0, -30, 0],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="absolute -bottom-40 -right-40 w-[450px] h-[450px] rounded-full bg-orange-500/15 blur-[130px] pointer-events-none"
+      />
 
-        .auth-glow {
-          position: absolute;
-          width: 420px;
-          height: 420px;
-          border-radius: 50%;
-          background: rgba(190, 30, 35, 0.19);
-          filter: blur(100px);
-          animation: glowMove 7s ease-in-out infinite alternate;
-          pointer-events: none;
-        }
+      {/* MAIN CONTAINER */}
 
-        .auth-glow.one {
-          top: -160px;
-          left: -130px;
-        }
+      <motion.div
+        initial={{
+          opacity: 0,
+          y: 45,
+          scale: 0.96,
+        }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        }}
+        transition={{
+          duration: 0.8,
+          ease: "easeOut",
+        }}
+        className="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-[30px] border border-white/10 bg-[#191519]/95 shadow-2xl shadow-black/60"
+      >
 
-        .auth-glow.two {
-          bottom: -180px;
-          right: -100px;
-          background: rgba(255, 100, 60, 0.12);
-        }
+        {/* LEFT VISUAL SECTION */}
 
-        @keyframes glowMove {
-          from { transform: translate(0, 0) scale(1); }
-          to { transform: translate(70px, 50px) scale(1.2); }
-        }
+        <div className="relative hidden lg:flex flex-col justify-between min-h-[760px] p-12 overflow-hidden">
 
-        .auth-card {
-          position: relative;
-          z-index: 2;
-          width: 100%;
-          max-width: 1050px;
-          min-height: 680px;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          background: rgba(35, 26, 29, 0.88);
-          border: 1px solid rgba(255,255,255,0.09);
-          border-radius: 26px;
-          overflow: hidden;
-          box-shadow: 0 30px 100px rgba(0,0,0,0.55);
-          animation: cardEnter 0.8s ease both;
-          backdrop-filter: blur(20px);
-        }
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 hover:scale-110"
+            style={{
+              backgroundImage: "url('/images/hero-food.jpg')",
+            }}
+          />
 
-        @keyframes cardEnter {
-          from { opacity: 0; transform: translateY(35px) scale(.97); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
+          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-[#160d10]/95" />
 
-        .auth-visual {
-          position: relative;
-          padding: 55px 45px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          overflow: hidden;
-          background: linear-gradient(145deg, rgba(100, 10, 15, .85), rgba(20, 12, 15, .96));
-        }
+          <div className="absolute inset-0 bg-gradient-to-r from-red-950/30 to-transparent" />
 
-        .auth-visual::before {
-          content: "";
-          position: absolute;
-          width: 350px;
-          height: 350px;
-          border: 1px solid rgba(255,255,255,.12);
-          border-radius: 50%;
-          top: 100px;
-          left: -100px;
-          box-shadow: 0 0 0 35px rgba(255,255,255,.025),
-                      0 0 0 70px rgba(255,255,255,.02);
-        }
+          {/* LOGO */}
 
-        .visual-content {
-          position: relative;
-          z-index: 1;
-        }
+          <div className="relative z-10">
+            <Link
+              to="/"
+              className="text-3xl font-extrabold tracking-tight"
+            >
+              🍴 Food<span className="text-[#ff5555]">Sphere</span>
+            </Link>
+          </div>
 
-        .visual-logo {
-          font-size: 27px;
-          font-weight: 800;
-          letter-spacing: 1px;
-        }
+          {/* CONTENT */}
 
-        .visual-logo span {
-          color: #ff7777;
-        }
+          <motion.div
+            initial={{
+              opacity: 0,
+              x: -35,
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+            }}
+            transition={{
+              delay: 0.4,
+              duration: 0.8,
+            }}
+            className="relative z-10"
+          >
+            <span className="inline-block px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs tracking-[3px] text-red-200 mb-7">
+              JOIN FOODSPHERE
+            </span>
 
-        .food-icon {
-          font-size: 100px;
-          margin: 55px 0 20px;
-          animation: foodFloat 4s ease-in-out infinite;
-          display: inline-block;
-          filter: drop-shadow(0 15px 25px rgba(0,0,0,.4));
-        }
-
-        @keyframes foodFloat {
-          0%,100% { transform: translateY(0) rotate(-4deg); }
-          50% { transform: translateY(-15px) rotate(4deg); }
-        }
-
-        .visual-title {
-          font-size: 34px;
-          line-height: 1.3;
-          font-weight: 700;
-          margin-bottom: 18px;
-        }
-
-        .visual-description {
-          color: #e0cfd0;
-          line-height: 1.9;
-          font-size: 14px;
-          max-width: 360px;
-        }
-
-        .visual-footer {
-          position: relative;
-          z-index: 1;
-          color: #c7aeb0;
-          font-size: 12px;
-        }
-
-        .auth-form-side {
-          padding: 48px 55px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-
-        .auth-heading {
-          font-size: 30px;
-          font-weight: 700;
-          margin-bottom: 9px;
-        }
-
-        .auth-subtitle {
-          color: #a99da0;
-          font-size: 13px;
-          margin-bottom: 25px;
-        }
-
-        .auth-label {
-          display: block;
-          color: #eee2e3;
-          font-size: 12px;
-          font-weight: 500;
-          margin-bottom: 8px;
-        }
-
-        .auth-input {
-          width: 100%;
-          padding: 13px 15px;
-          background: #171214;
-          border: 1px solid #443539;
-          border-radius: 10px;
-          outline: none;
-          color: white;
-          font-size: 13px;
-          transition: .3s;
-          margin-bottom: 16px;
-        }
-
-        .auth-input:focus {
-          border-color: #ef4444;
-          box-shadow: 0 0 0 3px rgba(239,68,68,.13);
-        }
-
-        .password-wrap {
-          position: relative;
-        }
-
-        .password-wrap .auth-input {
-          padding-right: 65px;
-        }
-
-        .show-pass {
-          position: absolute;
-          right: 13px;
-          top: 12px;
-          border: none;
-          background: transparent;
-          color: #ff8585;
-          cursor: pointer;
-          font-size: 11px;
-        }
-
-        .auth-submit {
-          width: 100%;
-          padding: 15px;
-          border: none;
-          border-radius: 10px;
-          background: linear-gradient(110deg, #bd252b, #f04444);
-          color: white;
-          font-weight: 700;
-          font-size: 14px;
-          cursor: pointer;
-          transition: .3s;
-          box-shadow: 0 10px 25px rgba(190,30,35,.23);
-          margin-top: 7px;
-        }
-
-        .auth-submit:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 15px 35px rgba(190,30,35,.4);
-        }
-
-        .auth-submit:active {
-          transform: scale(.98);
-        }
-
-        .auth-switch {
-          text-align: center;
-          color: #aaa0a2;
-          font-size: 12px;
-          margin-top: 22px;
-        }
-
-        .auth-switch a {
-          color: #ff7777;
-          font-weight: 600;
-          text-decoration: none;
-        }
-
-        .auth-switch a:hover {
-          color: white;
-        }
-
-        .auth-back {
-          display: block;
-          text-align: center;
-          color: #897c80;
-          text-decoration: none;
-          font-size: 12px;
-          margin-top: 20px;
-        }
-
-        .auth-back:hover {
-          color: white;
-        }
-
-        @media(max-width: 750px) {
-          .auth-card {
-            max-width: 470px;
-            grid-template-columns: 1fr;
-          }
-
-          .auth-visual {
-            display: none;
-          }
-
-          .auth-form-side {
-            padding: 45px 30px;
-          }
-
-          .auth-heading {
-            font-size: 27px;
-          }
-        }
-
-        @media(max-width: 400px) {
-          .auth-form-side {
-            padding: 38px 22px;
-          }
-        }
-      `}</style>
-
-      <div className="auth-glow one"></div>
-      <div className="auth-glow two"></div>
-
-      <div className="auth-card">
-
-        <div className="auth-visual">
-          <div className="visual-content">
-
-            <div className="visual-logo">
-              🍴 Plate<span>well.</span>
-            </div>
-
-            <div className="food-icon">🥗</div>
-
-            <h2 className="visual-title">
-              Start Your<br />
+            <h2 className="text-5xl font-extrabold leading-tight mb-6">
+              Start Your
+              <br />
               Food Journey.
+              <br />
+              <span className="text-[#ff7777]">
+                Taste Something Great.
+              </span>
             </h2>
 
-            <p className="visual-description">
-              Create your account and discover a world of
-              delicious food, wonderful experiences and
-              unforgettable moments.
+            <p className="text-gray-200 leading-8 max-w-md">
+              Create your account and discover delicious meals,
+              explore amazing food experiences and enjoy a smarter
+              way to connect with food.
             </p>
 
-          </div>
+            {/* FEATURE TAGS */}
 
-          <div className="visual-footer">
-            © 2026 Platewell. All rights reserved.
+            <div className="flex flex-wrap gap-3 mt-9">
+              {[
+                "Fresh Food",
+                "Easy Ordering",
+                "Better Choices",
+              ].map((item, index) => (
+                <motion.span
+                  key={index}
+                  initial={{
+                    opacity: 0,
+                    y: 15,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  transition={{
+                    delay: 0.7 + index * 0.2,
+                  }}
+                  className="text-xs text-gray-200 bg-white/10 border border-white/10 rounded-full px-3 py-2 backdrop-blur-md"
+                >
+                  ✓ {item}
+                </motion.span>
+              ))}
+            </div>
+          </motion.div>
+
+          <div className="relative z-10 flex justify-between text-gray-300 text-xs">
+            <span>© 2026 FoodSphere</span>
+            <span>Good Food. Good Life.</span>
           </div>
         </div>
 
-        <div className="auth-form-side">
+        {/* RIGHT REGISTER FORM */}
 
-          <h1 className="auth-heading">
-            Create Account
-          </h1>
+        <div className="flex items-center justify-center p-7 sm:p-12 lg:p-12">
 
-          <p className="auth-subtitle">
-            Join Platewell and enjoy something delicious.
-          </p>
+          <div className="w-full max-w-md">
 
-          <form onSubmit={handleRegister}>
+            {/* MOBILE LOGO */}
 
-            <label className="auth-label">
-              FULL NAME
-            </label>
+            <Link
+              to="/"
+              className="lg:hidden block text-center text-3xl font-extrabold mb-9"
+            >
+              🍴 Food<span className="text-[#ff5555]">Sphere</span>
+            </Link>
 
-            <input
-              type="text"
-              placeholder="Enter your full name"
-              className="auth-input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            {/* HEADING */}
 
-            <label className="auth-label">
-              EMAIL ADDRESS
-            </label>
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 25,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: 0.2,
+                duration: 0.7,
+              }}
+            >
+              <span className="text-[#ff6666] text-xs font-bold tracking-[4px]">
+                CREATE YOUR ACCOUNT
+              </span>
 
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="auth-input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+              <h1 className="text-3xl sm:text-4xl font-extrabold mt-4 mb-3">
+                Join <span className="text-[#ff5555]">FoodSphere!</span>
+              </h1>
 
-            <label className="auth-label">
-              PASSWORD
-            </label>
+              <p className="text-gray-400 text-sm leading-7 mb-8">
+                Sign up and discover a world of delicious possibilities.
+              </p>
+            </motion.div>
 
-            <div className="password-wrap">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Minimum 6 characters"
-                className="auth-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+            {/* SUCCESS MESSAGE */}
 
-              <button
-                type="button"
-                className="show-pass"
-                onClick={() => setShowPassword(!showPassword)}
+            {success && (
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: 10,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                className="mb-5 p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-400 text-sm"
               >
-                {showPassword ? "HIDE" : "SHOW"}
-              </button>
+                ✓ {success}
+              </motion.div>
+            )}
+
+            {/* REGISTER FORM */}
+
+            <form onSubmit={handleRegister} noValidate>
+
+              {/* NAME */}
+
+              <div className="mb-5">
+                <label className="block text-sm font-semibold mb-3 text-gray-200">
+                  Full Name
+                </label>
+
+                <div className="relative">
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-[#ff7777]">
+                    👤
+                  </span>
+
+                  <input
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        name: "",
+                      }));
+                      setSuccess("");
+                    }}
+                    className={`w-full pl-14 pr-5 py-3.5 rounded-xl bg-[#100d10] border ${
+                      errors.name
+                        ? "border-red-500"
+                        : "border-white/10"
+                    } text-white text-sm outline-none transition-all duration-300 focus:border-[#ff5555] focus:ring-4 focus:ring-red-500/10`}
+                  />
+                </div>
+
+                {errors.name && (
+                  <p className="text-red-400 text-xs mt-2">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              {/* EMAIL */}
+
+              <div className="mb-5">
+                <label className="block text-sm font-semibold mb-3 text-gray-200">
+                  Email Address
+                </label>
+
+                <div className="relative">
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-[#ff7777]">
+                    ✉
+                  </span>
+
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        email: "",
+                      }));
+                      setSuccess("");
+                    }}
+                    className={`w-full pl-14 pr-5 py-3.5 rounded-xl bg-[#100d10] border ${
+                      errors.email
+                        ? "border-red-500"
+                        : "border-white/10"
+                    } text-white text-sm outline-none transition-all duration-300 focus:border-[#ff5555] focus:ring-4 focus:ring-red-500/10`}
+                  />
+                </div>
+
+                {errors.email && (
+                  <p className="text-red-400 text-xs mt-2">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+
+              {/* PASSWORD */}
+
+              <div className="mb-5">
+                <label className="block text-sm font-semibold mb-3 text-gray-200">
+                  Password
+                </label>
+
+                <div className="relative">
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-[#ff7777]">
+                    🔒
+                  </span>
+
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Minimum 6 characters"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        password: "",
+                      }));
+                      setSuccess("");
+                    }}
+                    className={`w-full pl-14 pr-20 py-3.5 rounded-xl bg-[#100d10] border ${
+                      errors.password
+                        ? "border-red-500"
+                        : "border-white/10"
+                    } text-white text-sm outline-none transition-all duration-300 focus:border-[#ff5555] focus:ring-4 focus:ring-red-500/10`}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPassword(!showPassword)
+                    }
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#ff7777] hover:text-white transition"
+                  >
+                    {showPassword ? "HIDE" : "SHOW"}
+                  </button>
+                </div>
+
+                {/* PASSWORD STRENGTH */}
+
+                {password.length > 0 && (
+                  <div className="mt-3">
+                    <div className="flex gap-1.5">
+                      {[1, 2, 3, 4].map((level) => (
+                        <div
+                          key={level}
+                          className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+                            passwordStrength >= level
+                              ? passwordStrength === 1
+                                ? "bg-red-500"
+                                : passwordStrength === 2
+                                ? "bg-orange-500"
+                                : passwordStrength === 3
+                                ? "bg-yellow-400"
+                                : "bg-green-500"
+                              : "bg-white/10"
+                          }`}
+                        />
+                      ))}
+                    </div>
+
+                    <p className="text-xs text-gray-500 mt-2">
+                      Password strength:{" "}
+                      <span className="text-[#ff7777]">
+                        {
+                          [
+                            "",
+                            "Weak",
+                            "Fair",
+                            "Good",
+                            "Strong",
+                          ][passwordStrength]
+                        }
+                      </span>
+                    </p>
+                  </div>
+                )}
+
+                {errors.password && (
+                  <p className="text-red-400 text-xs mt-2">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+
+              {/* CONFIRM PASSWORD */}
+
+              <div className="mb-7">
+                <label className="block text-sm font-semibold mb-3 text-gray-200">
+                  Confirm Password
+                </label>
+
+                <div className="relative">
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-[#ff7777]">
+                    🔐
+                  </span>
+
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Re-enter your password"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        confirmPassword: "",
+                      }));
+                      setSuccess("");
+                    }}
+                    className={`w-full pl-14 pr-20 py-3.5 rounded-xl bg-[#100d10] border ${
+                      errors.confirmPassword
+                        ? "border-red-500"
+                        : "border-white/10"
+                    } text-white text-sm outline-none transition-all duration-300 focus:border-[#ff5555] focus:ring-4 focus:ring-red-500/10`}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#ff7777] hover:text-white transition"
+                  >
+                    {showConfirmPassword ? "HIDE" : "SHOW"}
+                  </button>
+                </div>
+
+                {errors.confirmPassword && (
+                  <p className="text-red-400 text-xs mt-2">
+                    {errors.confirmPassword}
+                  </p>
+                )}
+              </div>
+
+              {/* REGISTER BUTTON */}
+
+              <motion.button
+                type="submit"
+                whileHover={{
+                  scale: 1.02,
+                  y: -3,
+                }}
+                whileTap={{
+                  scale: 0.97,
+                }}
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-[#e83d46] to-[#ff6655] text-white font-bold text-sm shadow-lg shadow-red-500/20 hover:shadow-red-500/40 transition-all duration-300"
+              >
+                Create My Account →
+              </motion.button>
+
+            </form>
+
+            {/* DIVIDER */}
+
+            <div className="flex items-center gap-4 my-8">
+              <div className="flex-1 h-px bg-white/10" />
+
+              <span className="text-gray-500 text-xs">
+                FOODSPHERE
+              </span>
+
+              <div className="flex-1 h-px bg-white/10" />
             </div>
 
-            <label className="auth-label">
-              CONFIRM PASSWORD
-            </label>
+            {/* LOGIN LINK */}
 
-            <input
-              type="password"
-              placeholder="Re-enter your password"
-              className="auth-input"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+            <div className="text-center text-sm text-gray-400">
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="text-[#ff7777] font-bold hover:text-white transition"
+              >
+                Sign In
+              </Link>
+            </div>
 
-            <button type="submit" className="auth-submit">
-              Create My Account →
-            </button>
+            {/* HOME LINK */}
 
-          </form>
+            <div className="text-center mt-6">
+              <Link
+                to="/"
+                className="text-gray-500 text-xs hover:text-white transition"
+              >
+                ← Back to Homepage
+              </Link>
+            </div>
 
-          <p className="auth-switch">
-            Already have an account?{" "}
-            <Link to="/login">Sign In</Link>
-          </p>
-
-          <Link to="/" className="auth-back">
-            ← Back to Homepage
-          </Link>
-
+          </div>
         </div>
-      </div>
-    </div>
+
+      </motion.div>
+    </main>
   );
 }
 

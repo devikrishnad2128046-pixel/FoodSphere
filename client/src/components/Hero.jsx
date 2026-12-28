@@ -1,323 +1,261 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+
+
+const container = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 35 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: "easeOut" },
+  },
+};
 
 function Hero() {
   return (
-    <>
-      <style>
-        {`
-          @keyframes fadeUp {
-            from {
-              opacity: 0;
-              transform: translateY(35px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
+    <section className="relative isolate min-h-[760px] overflow-hidden bg-[#100d10] px-5 pb-24 pt-32 text-white sm:px-8 lg:pt-36">
 
-          @keyframes fadeLeft {
-            from {
-              opacity: 0;
-              transform: translateX(-40px);
-            }
-            to {
-              opacity: 1;
-              transform: translateX(0);
-            }
-          }
+      
 
-          @keyframes floatImage {
-            0%, 100% {
-              transform: translateY(0);
-            }
-            50% {
-              transform: translateY(-12px);
-            }
-          }
+      {/* Background Effects */}
+        <div
+        className="absolute inset-0 -z-20 bg-cover bg-center"
+        style={{ backgroundImage: "url('../src/assets/images/Moody Steaming Salad Bowl Banner.png')" }}
+      />
 
-          @keyframes glow {
-            0%, 100% {
-              opacity: 0.35;
-              transform: scale(1);
-            }
-            50% {
-              opacity: 0.7;
-              transform: scale(1.15);
-            }
-          }
+      <motion.div
+        animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.3, 0.15] }}
+        transition={{ duration: 9, repeat: Infinity }}
+        className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-red-700/20 blur-[120px]"
+      />
 
-          @keyframes floatCard {
-            0%, 100% {
-              transform: translateY(0);
-            }
-            50% {
-              transform: translateY(-8px);
-            }
-          }
+      <motion.div
+        animate={{ y: [0, -25, 0] }}
+        transition={{ duration: 7, repeat: Infinity }}
+        className="pointer-events-none absolute -bottom-32 left-10 h-80 w-80 rounded-full bg-red-900/20 blur-[110px]"
+      />
 
-          .hero-badge {
-            animation: fadeUp 0.8s ease both;
-          }
+      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
 
-          .hero-heading {
-            animation: fadeLeft 1s ease 0.15s both;
-          }
+        {/* LEFT CONTENT */}
+        <motion.div
+          variants={container}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div
+            variants={item}
+            className="mb-7 inline-flex items-center gap-3 rounded-full border border-red-500/30 bg-red-500/10 px-5 py-3 backdrop-blur-xl"
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-400" />
+            </span>
 
-          .hero-description {
-            animation: fadeUp 1s ease 0.35s both;
-          }
+            <span className="text-[10px] font-bold tracking-[2px] text-red-200 sm:text-xs">
+              48 PARTNER HOTELS · LIVE FOOD RESCUE
+            </span>
+          </motion.div>
 
-          .hero-buttons {
-            animation: fadeUp 1s ease 0.5s both;
-          }
+          <motion.h1
+            variants={item}
+            className="max-w-2xl text-5xl font-black leading-[1.12] tracking-tight sm:text-6xl lg:text-7xl xl:text-[82px]"
+          >
+            Good Food.
+            <br />
 
-          .hero-search {
-            animation: fadeUp 1s ease 0.65s both;
-          }
+            <span className="bg-gradient-to-r from-[#ff7777] via-[#ff343f] to-[#bd1528] bg-clip-text text-transparent">
+              Better Living.
+            </span>
 
-          .hero-note {
-            animation: fadeUp 1s ease 0.8s both;
-          }
+            <br />
 
-          .hero-image-animation {
-            animation: fadeUp 1.1s ease 0.3s both;
-          }
+            <span className="text-white">
+              Brighter Future.
+            </span>
+          </motion.h1>
 
-          .hero-floating-image {
-            animation: floatImage 5s ease-in-out infinite;
-          }
+          <motion.p
+            variants={item}
+            className="mt-8 max-w-xl text-sm leading-8 text-gray-400 sm:text-base"
+          >
+            Discover delicious meals from trusted partner hotels.
+            Order your favourite food, enjoy amazing deals and help
+            save perfectly good food from going to waste.
+          </motion.p>
 
-          .hero-stat-one {
-            animation: fadeLeft 1s ease 0.8s both,
-                       floatCard 4s ease-in-out 2s infinite;
-          }
+          {/* Buttons */}
+          <motion.div
+            variants={item}
+            className="mt-9 flex flex-wrap gap-4"
+          >
+            <Link
+              to="/food-menu"
+              className="group rounded-xl bg-gradient-to-r from-[#e72e3c] to-[#b7192a] px-7 py-4 text-sm font-bold text-white shadow-xl shadow-red-950/40 transition duration-300 hover:-translate-y-1 hover:shadow-red-700/30"
+            >
+              Explore Available Meals
+              <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-2">
+                →
+              </span>
+            </Link>
 
-          .hero-stat-two {
-            animation: fadeUp 1s ease 1s both,
-                       floatCard 4.5s ease-in-out 2.5s infinite;
-          }
+            <Link
+              to="/about"
+              className="rounded-xl border border-white/15 bg-white/[0.04] px-7 py-4 text-sm font-bold text-white backdrop-blur-lg transition duration-300 hover:-translate-y-1 hover:border-red-400 hover:bg-red-500/10 hover:text-red-300"
+            >
+              Discover Our Mission
+            </Link>
+          </motion.div>
 
-          .hero-glow {
-            animation: glow 5s ease-in-out infinite;
-          }
+          {/* Search */}
+          <motion.div
+            variants={item}
+            className="mt-10 flex max-w-xl items-center gap-2 rounded-2xl border border-white/10 bg-[#1c1519]/90 p-2 shadow-2xl shadow-black/30 backdrop-blur-xl"
+          >
+            <span className="pl-3 text-xl text-red-400">⌕</span>
 
-          .hero-premium-button {
-            transition: all 0.35s ease;
-          }
+            <input
+              type="text"
+              placeholder="Search delicious food..."
+              className="min-w-0 flex-1 bg-transparent px-2 py-3 text-sm text-white outline-none placeholder:text-gray-500"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  window.location.href = "/food-menu";
+                }
+              }}
+            />
 
-          .hero-premium-button:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 30px rgba(181, 33, 37, 0.4);
-          }
+            <Link
+              to="/food-menu"
+              className="rounded-xl bg-[#d92736] px-6 py-3 text-sm font-bold transition hover:bg-red-600"
+            >
+              Search
+            </Link>
+          </motion.div>
 
-          @media (prefers-reduced-motion: reduce) {
-            .hero-badge,
-            .hero-heading,
-            .hero-description,
-            .hero-buttons,
-            .hero-search,
-            .hero-note,
-            .hero-image-animation,
-            .hero-floating-image,
-            .hero-stat-one,
-            .hero-stat-two,
-            .hero-glow {
-              animation: none !important;
-            }
-          }
-        `}
-      </style>
+          {/* Bottom Features */}
+          <motion.div
+            variants={item}
+            className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-xs text-gray-400"
+          >
+            <span>✓ Fresh Meals</span>
+            <span>✓ Trusted Hotels</span>
+            <span>✓ Less Food Waste</span>
+          </motion.div>
+        </motion.div>
 
-      <section className="relative bg-[#210c10] text-white overflow-hidden">
+        {/* RIGHT IMAGE */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85, x: 40 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          transition={{ duration: 1.1, ease: "easeOut" }}
+          className="relative mx-auto w-full max-w-xl lg:ml-auto"
+        >
 
-        {/* Background Effects */}
-        <div className="hero-glow absolute top-0 right-0 w-[400px] h-[400px] bg-red-900/10 blur-[120px] rounded-full pointer-events-none"></div>
+          {/* Decorative Ring */}
+          <div className="absolute -inset-5 rounded-[40px] border border-red-500/10" />
 
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14 md:py-20">
+          {/* Main Image */}
+          <motion.div
+            whileHover={{ y: -8 }}
+            transition={{ duration: 0.4 }}
+            className="group relative overflow-hidden rounded-[30px] border border-white/10 bg-[#24171b] p-3 shadow-2xl shadow-red-950/40"
+          >
+            <div className="relative overflow-hidden rounded-[23px]">
+              <img
+                src="/images/hero-food.jpg"
+                alt="Delicious fresh restaurant food"
+                className="h-[360px] w-full object-cover transition duration-700 group-hover:scale-110 sm:h-[450px] lg:h-[490px]"
+              />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
 
-            {/* LEFT CONTENT */}
-            <div className="flex flex-col gap-6">
+              <div className="absolute bottom-0 left-0 right-0 p-7 sm:p-9">
 
-              <div className="hero-badge inline-flex items-center gap-3 border border-red-400/20 bg-red-500/5 rounded-full px-4 py-2 w-fit">
-
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-50"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400"></span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-green-400/20 bg-green-500/15 px-4 py-2 text-[10px] font-bold tracking-widest text-green-300">
+                  <span className="h-2 w-2 rounded-full bg-green-400" />
+                  FRESH FOOD AVAILABLE
                 </span>
 
-                <p className="text-[10px] sm:text-xs tracking-[1.5px] font-semibold text-gray-300">
-                  48 PARTNER HOTELS • LIVE FOOD RESCUE
+                <h3 className="mt-4 text-2xl font-extrabold sm:text-3xl">
+                  Made With Love.
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-300">
+                  Delicious meals · Better future
                 </p>
-
               </div>
-
-              <h1 className="hero-heading text-4xl sm:text-5xl lg:text-[58px] font-extrabold leading-[1.12] tracking-[-1.5px]">
-
-                Good Food
-                <br />
-
-                <span className="text-[#d94b4f]">
-                  Deserves a
-                </span>
-
-                <br />
-
-                Second Chance.
-
-              </h1>
-
-              <p className="hero-description text-gray-300 text-sm sm:text-base leading-8 max-w-xl">
-                Connecting partner hotels with local diners to rescue freshly
-                prepared surplus meals at reduced prices — cutting kitchen waste
-                while keeping every plate allergen-safe.
-              </p>
-
-              {/* BUTTONS */}
-              <div className="hero-buttons flex flex-wrap gap-4 mt-1">
-
-                <a
-                  href="#food"
-                  className="hero-premium-button group bg-[#b52125] px-6 py-3.5 rounded-lg text-sm font-bold shadow-lg shadow-red-950/30 hover:bg-[#d12a30]"
-                >
-                  🍴 Explore Available Meals
-                  <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform">
-                    →
-                  </span>
-                </a>
-
-                <a
-                  href="#impact"
-                  className="hero-premium-button border border-white/20 bg-white/[0.04] px-6 py-3.5 rounded-lg text-sm font-semibold hover:bg-white/10 hover:border-white/40"
-                >
-                  Our Impact →
-                </a>
-
-              </div>
-
-              {/* SEARCH */}
-              <div className="hero-search flex flex-col sm:flex-row gap-2 mt-3 p-2 rounded-xl border border-white/10 bg-[#160c10]/80 shadow-xl">
-
-                <div className="flex items-center gap-3 flex-1 px-3">
-
-                  <span className="text-gray-400 text-lg">⌕</span>
-
-                  <input
-                    type="search"
-                    placeholder="Search hotels, dishes, or neighborhoods"
-                    className="w-full bg-transparent py-2 text-sm text-white placeholder:text-gray-500 outline-none"
-                  />
-
-                </div>
-
-                <button className="hero-premium-button bg-[#b52125] hover:bg-[#d12a30] px-7 py-3 rounded-lg text-sm font-bold">
-                  Search
-                </button>
-
-              </div>
-
-              <p className="hero-note text-[11px] text-gray-500 mt-1">
-                ✦ Discover fresh meals. Save money. Reduce food waste.
-              </p>
-
             </div>
+          </motion.div>
 
-            {/* RIGHT IMAGE */}
-            <div className="hero-image-animation relative w-full max-w-[560px] mx-auto lg:ml-auto py-6">
+          {/* Floating Card 1 */}
+          <motion.div
+            animate={{ y: [0, -12, 0] }}
+            transition={{ duration: 4, repeat: Infinity }}
+            className="absolute -left-3 top-10 rounded-2xl border border-white/10 bg-[#21171b]/95 p-5 shadow-2xl backdrop-blur-xl sm:-left-12"
+          >
+            <p className="text-[10px] font-semibold tracking-wider text-gray-400">
+              MEALS RESCUED
+            </p>
 
-              <div className="hero-floating-image relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl shadow-black/40 group">
+            <h3 className="mt-2 text-2xl font-black text-white">
+              12,480+
+            </h3>
 
-                <img
-                  src="/images/hero-food.jpg"
-                  alt="Freshly prepared food"
-                  className="w-full h-[300px] sm:h-[380px] lg:h-[440px] object-cover group-hover:scale-105 transition-transform duration-700"
-                />
+            <p className="mt-1 text-[10px] text-green-400">
+              Making a difference
+            </p>
+          </motion.div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+          {/* Floating Card 2 */}
+          <motion.div
+            animate={{ y: [0, 12, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity }}
+            className="absolute -right-2 bottom-16 rounded-2xl border border-white/10 bg-[#21171b]/95 p-5 shadow-2xl backdrop-blur-xl sm:-right-10"
+          >
+            <p className="text-[10px] font-semibold tracking-wider text-gray-400">
+              FOOD SAVED
+            </p>
 
-                <div className="absolute top-5 right-5 bg-black/50 backdrop-blur-md border border-white/20 rounded-full px-4 py-2 flex items-center gap-2">
+            <h3 className="mt-2 text-2xl font-black text-green-400">
+              68.4%
+            </h3>
 
-                  <span className="w-2 h-2 bg-green-400 rounded-full"></span>
+            <p className="mt-1 text-[10px] text-gray-400">
+              Less food waste
+            </p>
+          </motion.div>
 
-                  <span className="text-[10px] font-bold tracking-wider">
-                    VERIFIED KITCHEN
-                  </span>
+          {/* Decorative Circle */}
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="absolute -bottom-9 left-1/2 h-16 w-16 rounded-full border border-dashed border-red-400/40"
+          />
+        </motion.div>
+      </div>
 
-                </div>
-
-                <div className="absolute bottom-0 left-0 w-full p-5 sm:p-6 flex justify-between items-end gap-3">
-
-                  <div>
-                    <p className="text-[10px] text-gray-300 tracking-wider mb-2">
-                      FEATURED PARTNER
-                    </p>
-
-                    <h3 className="text-base sm:text-lg font-bold">
-                      Grand Courtyard Kitchen
-                    </h3>
-
-                    <p className="text-xs text-gray-300 mt-1">
-                      Fresh meals · Verified Partner
-                    </p>
-                  </div>
-
-                  <span className="text-[10px] whitespace-nowrap bg-white/15 backdrop-blur-md px-3 py-2 rounded-lg border border-white/20">
-                    OPEN UNTIL 22:00
-                  </span>
-
-                </div>
-
-              </div>
-
-              {/* STAT CARD 1 */}
-              <div className="hero-stat-one absolute top-0 left-0 sm:-left-5 bg-[#1c1216] border border-white/10 rounded-2xl p-4 flex items-center gap-3 shadow-2xl">
-
-                <div className="w-11 h-11 rounded-xl bg-red-500/15 flex items-center justify-center text-xl">
-                  🍲
-                </div>
-
-                <div>
-                  <h3 className="font-extrabold text-xl">
-                    12,480+
-                  </h3>
-
-                  <p className="text-[10px] text-gray-400">
-                    Meals rescued to date
-                  </p>
-                </div>
-
-              </div>
-
-              {/* STAT CARD 2 */}
-              <div className="hero-stat-two absolute bottom-0 right-0 bg-[#1c1216] border border-white/10 rounded-2xl p-4 flex items-center gap-3 shadow-2xl">
-
-                <div className="w-11 h-11 rounded-xl bg-green-500/10 flex items-center justify-center text-xl">
-                  🥗
-                </div>
-
-                <div>
-                  <h3 className="font-extrabold text-xl">
-                    68.4%
-                  </h3>
-
-                  <p className="text-[10px] text-gray-400">
-                    Kitchen waste reduced
-                  </p>
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-    </>
+      {/* Bottom Scroll Indicator */}
+      <motion.div
+        animate={{ y: [0, 9, 0] }}
+        transition={{ duration: 1.5, repeat: Infinity }}
+        className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[9px] tracking-[3px] text-gray-500 md:flex"
+      >
+        SCROLL TO EXPLORE
+        <span className="h-7 w-px bg-gradient-to-b from-red-400 to-transparent" />
+      </motion.div>
+    </section>
   );
 }
 
