@@ -4,19 +4,19 @@ import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import { Sparkles, ChevronDown } from "lucide-react";
 
-// Background Image Import
+// Background Image
 import menuBg from "../assets/images/menu-bg.png";
 
 function FoodMenu() {
   return (
     <main className="min-h-screen bg-[#100D10] text-white">
 
-      
+      {/* HERO SECTION */}
 
-      {/* Full Screen Hero Section */}
       <section className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden px-6 pb-12 pt-24 text-center">
 
-        {/* Full Screen Animated Background Image */}
+        {/* ANIMATED BACKGROUND IMAGE */}
+
         <motion.div
           initial={{ scale: 1.08, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -30,13 +30,16 @@ function FoodMenu() {
           }}
         />
 
-        {/* Premium Dark Red Overlay */}
+        {/* DARK RED OVERLAY */}
+
         <div className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-r from-[#21070e]/30 via-black/20 to-[#21070e]/20" />
 
-        {/* Bottom Smooth Gradient */}
+        {/* BOTTOM GRADIENT */}
+
         <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#100D10] via-transparent to-black/10" />
 
-        {/* Animated Left Red Glow */}
+        {/* LEFT RED GLOW */}
+
         <motion.div
           animate={{
             scale: [1, 1.3, 1],
@@ -50,7 +53,8 @@ function FoodMenu() {
           className="pointer-events-none absolute -left-24 top-20 -z-10 h-80 w-80 rounded-full bg-red-600 blur-[140px]"
         />
 
-        {/* Animated Right Red Glow */}
+        {/* RIGHT RED GLOW */}
+
         <motion.div
           animate={{
             scale: [1, 1.2, 1],
@@ -64,7 +68,8 @@ function FoodMenu() {
           className="pointer-events-none absolute -right-24 bottom-20 -z-10 h-96 w-96 rounded-full bg-red-700 blur-[150px]"
         />
 
-        {/* Hero Content */}
+        {/* HERO CONTENT */}
+
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
@@ -75,7 +80,8 @@ function FoodMenu() {
           className="relative z-10 mx-auto max-w-4xl"
         >
 
-          {/* Premium Badge */}
+          {/* PREMIUM BADGE */}
+
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -85,12 +91,15 @@ function FoodMenu() {
             }}
             className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/10 px-5 py-3 text-xs font-bold tracking-[3px] text-red-300 backdrop-blur-md"
           >
+
             <Sparkles size={16} />
 
             DISCOVER DELICIOUS FOOD
+
           </motion.div>
 
-          {/* Premium Animated Heading */}
+          {/* HEADING */}
+
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -100,17 +109,21 @@ function FoodMenu() {
             }}
             className="text-5xl font-black leading-tight drop-shadow-2xl sm:text-7xl lg:text-8xl"
           >
+
             Explore Our
 
             <br />
 
             <span className="bg-gradient-to-r from-red-500 via-[#ff7777] to-red-600 bg-clip-text text-transparent">
+
               Food Menu
+
             </span>
 
           </motion.h1>
 
-          {/* Animated Decorative Line */}
+          {/* DECORATIVE LINE */}
+
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: 120 }}
@@ -121,7 +134,8 @@ function FoodMenu() {
             className="mx-auto mt-5 h-1 rounded-full bg-gradient-to-r from-transparent via-red-500 to-transparent"
           />
 
-          {/* Description */}
+          {/* DESCRIPTION */}
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -131,11 +145,14 @@ function FoodMenu() {
             }}
             className="mx-auto mt-7 max-w-xl text-base leading-8 text-gray-200 sm:text-lg"
           >
+
             Discover delicious meals, fresh ingredients and amazing food
             choices from our partner hotels.
+
           </motion.p>
 
-          {/* Explore Food Button */}
+          {/* EXPLORE FOOD BUTTON */}
+
           <motion.a
             href="#menu-food-items"
             initial={{ opacity: 0, y: 20 }}
@@ -151,12 +168,15 @@ function FoodMenu() {
             whileTap={{ scale: 0.95 }}
             className="mt-9 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-red-600 to-red-400 px-9 py-4 font-bold text-white shadow-[0_0_35px_rgba(239,68,68,0.3)]"
           >
+
             Explore Delicious Food
 
             <ChevronDown size={20} />
+
           </motion.a>
 
-          {/* Animated Scroll Icon */}
+          {/* ANIMATED SCROLL ICON */}
+
           <motion.div
             animate={{
               y: [0, 10, 0],
@@ -168,19 +188,27 @@ function FoodMenu() {
             }}
             className="mt-10 flex justify-center text-red-400"
           >
+
             <ChevronDown size={28} />
+
           </motion.div>
 
         </motion.div>
 
       </section>
 
-      {/* Existing Food Items - Unchanged */}
+      {/* =================================
+          ALL FOOD ITEMS WITH IMAGES
+      ================================= */}
+
       <div id="menu-food-items">
+
         <AvailableFood />
+
       </div>
 
-      {/* Existing Footer - Unchanged */}
+      {/* FOOTER */}
+
       <Footer />
 
     </main>

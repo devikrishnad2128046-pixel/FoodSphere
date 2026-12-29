@@ -1,0 +1,6 @@
+import { useRescue } from "../context/RescueContext";
+
+export default function VendorRescueOrders() {
+  const { orders, updateOrderStatus } = useRescue();
+  return <main className="min-h-screen bg-[#100D10] px-6 py-32 text-white md:px-12"><div className="mx-auto max-w-6xl"><p className="text-sm font-bold tracking-[3px] text-red-300">VENDOR SPACE</p><h1 className="mt-3 text-4xl font-black">Rescue orders</h1><div className="mt-8 space-y-4">{orders.length ? orders.map((order) => <article key={order.id} className="rounded-2xl border border-white/10 bg-[#191417] p-5"><div className="flex flex-wrap justify-between gap-3"><div><h2 className="font-bold">{order.id}</h2><p className="mt-1 text-sm text-gray-400">{order.items.map((item) => `${item.foodName} × ${item.quantity}`).join(", ")}</p></div><span className="text-red-300">{order.status}</span></div><div className="mt-4 flex flex-wrap gap-2">{["Confirmed", "Preparing for Pickup", "Ready for Pickup", "Collected"].map((status) => <button key={status} type="button" onClick={() => updateOrderStatus(order.id, status)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-gray-300 hover:bg-white/5">Mark {status}</button>)}</div></article>) : <div className="rounded-2xl border border-white/10 bg-[#191417] p-10 text-center text-gray-400">No rescue orders yet.</div>}</div></div></main>;
+}

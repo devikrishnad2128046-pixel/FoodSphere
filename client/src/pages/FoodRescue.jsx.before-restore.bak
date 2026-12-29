@@ -1,0 +1,333 @@
+import { useEffect, useMemo, useState } from "react";
+import { Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import RescueCard from "../components/rescue/RescueCard";
+import RescueHeader from "../components/rescue/RescueHeader";
+import { useRescue } from "../context/RescueContext";
+import { getRescueStatus } from "../utils/rescueUtils";
+
+export default function FoodRescue() {
+  const { listings, addListing, deleteListing } = useRescue();
+  const [query, setQuery] = useState("");
+  const [foodType, setFoodType] = useState("All");
+  const [status, setStatus] = useState("All");
+  const [sort, setSort] = useState("ending");
+  const [tick, refresh] = useState(0);
+  useEffect(() => { const timer = setInterval(() => refresh((value) => value + 1), 1000); return () => clearInterval(timer); }, []);
+
+
+  const emptyForm = {
+    foodName: "",
+    hotelName: "",
+    foodType: "Veg",
+    originalPrice: "",
+    rescuePrice: "",
+    quantity: "",
+    image: "",
+    saleStart: "",
+    saleEnd: "",
+    pickupStart: "",
+    pickupEnd: "",
+    safeConsumptionDeadline: "",
+  };
+
+  const [form, setForm] = useState(emptyForm);
+  const [message, setMessage] = useState("");
+  const [addedFoodPreview, setAddedFoodPreview] = useState(null);
+
+  const discount = Number(form.originalPrice) > 0 &&
+    form.rescuePrice !== "" &&
+    Number(form.rescuePrice) >= 0 &&
+    Number(form.rescuePrice) < Number(form.originalPrice)
+    ? Math.round(
+        (1 - Number(form.rescuePrice) /
+        Number(form.originalPrice)) * 100
+      )
+    : 0;
+
+  const handleChange = (e) => {
+    setForm(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+    setMessage("");
+  };
+
+
+  const handleCancelRescueFood = () => {
+    if (!addedFoodPreview) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this rescue food?"
+    );
+
+    if (!confirmed) return;
+
+    deleteListing(addedFoodPreview.id);
+    setAddedFoodPreview(null);
+    setMessage("Rescue food cancelled successfully!");
+  };
+
+
+  const getFoodImage = (foodName, foodType) => {
+    const name = foodName.toLowerCase().trim();
+    const isVeg = foodType === "Veg";
+
+    if (/biryani|biriyani|biriyani|biriani|biriyani|biriyanii|biriyani/.test(name)) {
+      return isVeg
+        ? "/images/veg-biryani.jpg"
+        : "/images/chicken-biryani.jpg";
+    }
+
+    if (name.includes("burger")) {
+      return isVeg
+        ? "/images/veg-burger.jpg"
+        : "/images/chicken-burger.jpg";
+    }
+
+    if (name.includes("pizza")) {
+      return isVeg
+        ? "/images/veg-pizza.jpg"
+        : "/images/chicken-pizza.jpg";
+    }
+
+    if (name.includes("fried rice")) {
+      return isVeg
+        ? "/images/veg-fried-rice.jpg"
+        : "/images/chicken-fried-rice.jpg";
+    }
+
+    if (name.includes("dosa"))
+      return "/images/masala-dosa.jpg";
+
+    if (name.includes("shawarma"))
+      return "/images/shawarma.jpg";
+
+    if (name.includes("noodles") && !isVeg)
+      return "/images/chicken-noodles.jpg";
+
+    if (name.includes("sandwich") && !isVeg)
+      return "/images/chicken-sandwich.jpg";
+
+    if (name.includes("cake"))
+      return "/images/chocolate-cake.jpg";
+
+    if (name.includes("pastry"))
+      return "/images/pastry-box.jpg";
+
+    if (name.includes("paneer"))
+      return "/images/paneer.jpg";
+
+    if (name.includes("fish"))
+      return "/images/fish-meals.jpg";
+
+    if (name.includes("meals") && isVeg)
+      return "/images/veg-meals.jpg";
+
+    if (name.includes("grilled chicken"))
+      return "/images/grilled-chicken.jpg";
+
+    if (name.includes("chicken"))
+      return "/images/herb-chicken.jpg";
+
+    return "/images/hero-food.jpg";
+  };
+
+  const handleAddRescueFood = (e) => {
+    e.preventDefault();
+
+    if (
+      !form.foodName.trim() ||
+      !form.hotelName.trim() ||
+      Number(form.originalPrice) <= 0 ||
+      Number(form.rescuePrice) < 0 ||
+      Number(form.rescuePrice) >= Number(form.originalPrice) ||
+      !Number.isInteger(Number(form.quantity)) ||
+      Number(form.quantity) <= 0
+    ) {
+      setMessage("Please enter valid food details.");
+      return;
+    }
+
+
+    // Temporary timings for frontend demonstration
+    const now = Date.now();
+    const saleStart = new Date(now).toISOString();
+    const saleEnd = new Date(now + 3600000).toISOString();
+    const pickupStart = saleStart;
+    const pickupEnd = saleEnd;
+
+    const createdFood = addListing({
+      ...form,
+      saleStart,
+      saleEnd,
+      pickupStart,
+      pickupEnd,
+      safeConsumptionDeadline: saleEnd,
+      foodName: form.foodName.trim(),
+      hotelName: form.hotelName.trim(),
+      originalPrice: Number(form.originalPrice),
+      rescuePrice: Number(form.rescuePrice),
+      quantity: Number(form.quantity),
+      discount,
+      category: "Surplus Food",
+      description: "Available at a special rescue price.",
+      image: getFoodImage(form.foodName, form.foodType),
+      isAvailable: true
+    });
+
+    setAddedFoodPreview(createdFood);
+    setForm(emptyForm);
+    setQuery("");
+    setFoodType("All");
+    setStatus("All");
+    setMessage("Food added successfully!");
+  };
+
+  const inputClass =
+    "w-full rounded-xl border border-white/10 bg-[#100D10] p-4 text-white outline-none focus:border-red-500";
+
+  const visibleListings = useMemo(() => listings.filter((item) => {
+    const matchesQuery = `${item.foodName} ${item.hotelName}`.toLowerCase().includes(query.toLowerCase());
+    return matchesQuery && (foodType === "All" || item.foodType === foodType) && (status === "All" || getRescueStatus(item) === status);
+  }).sort((a, b) => sort === "price" ? a.rescuePrice - b.rescuePrice : sort === "discount" ? ((b.originalPrice - b.rescuePrice) / b.originalPrice) - ((a.originalPrice - a.rescuePrice) / a.originalPrice) : new Date(a.saleEnd) - new Date(b.saleEnd)), [listings, query, foodType, status, sort, tick]);
+
+  return <main className="min-h-screen bg-[#100D10] text-white"><RescueHeader />
+<section className="mx-auto max-w-7xl px-6 py-12 md:px-12">
+
+  <div className="rounded-3xl border border-red-500/20 bg-[#191417] p-8">
+
+    <p className="text-sm font-bold tracking-[3px] text-red-400">
+      FOOD RESCUE
+    </p>
+
+    <h2 className="mb-8 mt-3 text-3xl font-black">
+      Add Rescue Food
+    </h2>
+
+    <form onSubmit={handleAddRescueFood}>
+
+      <div className="grid gap-5 md:grid-cols-2">
+
+        {[
+          ["foodName", "Food Name", "text"],
+          ["hotelName", "Hotel Name", "text"],
+          ["originalPrice", "Original Price (₹)", "number"],
+          ["rescuePrice", "Rescue Price (₹)", "number"],
+          ["quantity", "Available Quantity", "number"]
+        ].map(([name, label, type]) => (
+          <label key={name}>
+            <span className="mb-2 block text-gray-300">
+              {label}
+            </span>
+            <input
+              name={name}
+              type={type}
+              value={form[name]}
+              onChange={handleChange}
+              min={type === "number" ? (name === "rescuePrice" ? 0 : 1) : undefined}
+              step={name === "quantity" ? "1" : type === "number" ? "0.01" : undefined}
+              placeholder={label}
+              className={inputClass}
+              required
+            />
+          </label>
+        ))}
+
+        <label>
+          <span className="mb-2 block text-gray-300">
+            Food Type
+          </span>
+
+          <select
+            name="foodType"
+            value={form.foodType}
+            onChange={handleChange}
+            className={inputClass}
+          >
+            <option value="Veg">Vegetarian</option>
+            <option value="Non-Veg">Non-Vegetarian</option>
+          </select>
+        </label>
+
+      </div>
+
+      <button
+        type="submit"
+        className="mt-8 w-full rounded-xl bg-gradient-to-r from-red-700 to-red-500 py-4 font-bold text-white transition hover:scale-[1.01]"
+      >
+        + Add Rescue Food
+      </button>
+
+      {message && (
+        <p className="mt-4 text-center text-white">
+          {message}
+        </p>
+      )}
+
+    </form>
+    {addedFoodPreview && (
+      <div className="mt-10">
+
+        <h2 className="mb-6 text-2xl font-bold text-white">
+          Added Food Details
+        </h2>
+
+        <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#100D10] md:flex">
+
+          <img
+            src={addedFoodPreview.image}
+            alt={addedFoodPreview.foodName}
+            className="h-64 w-full object-cover md:w-2/5"
+          />
+
+          <div className="flex-1 space-y-4 p-7">
+
+            <span className="rounded-full bg-green-500/10 px-4 py-2 text-sm text-green-400">
+              Successfully Added
+            </span>
+
+            <h3 className="mt-4 text-3xl font-bold">
+              {addedFoodPreview.foodName}
+            </h3>
+
+            <p className="text-gray-400">
+              Hotel: {addedFoodPreview.hotelName}
+            </p>
+
+            <p className="text-gray-300">
+              Food Type: {addedFoodPreview.foodType}
+            </p>
+
+            <p className="text-gray-400 line-through">
+              Original Price: ₹{addedFoodPreview.originalPrice}
+            </p>
+
+            <p className="text-2xl font-bold text-red-400">
+              Rescue Price: ₹{addedFoodPreview.rescuePrice}
+            </p>
+
+            <p className="text-gray-300">
+              Available Quantity: {addedFoodPreview.quantity}
+            </p>
+            <button
+              type="button"
+              onClick={handleCancelRescueFood}
+              className="mt-5 w-full rounded-xl border border-red-500 bg-red-500/10 px-6 py-3 font-bold text-red-400 transition-all duration-300 hover:bg-red-600 hover:text-white"
+            >
+              Cancel Food
+            </button>
+
+
+          </div>
+
+        </div>
+
+      </div>
+    )}
+
+
+  </div>
+
+</section>
+</main>;
+}

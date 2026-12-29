@@ -1,45 +1,21 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+
+import {
+  Search,
+  ShoppingCart,
+  ArrowRight,
+  CheckCircle,
+  Leaf,
+  Drumstick,
+  Utensils,
+} from "lucide-react";
+
 import { useCart } from "../context/CartContext";
 
-const foods = [
-  {
-    id: 1,
-    type: "Non-Vegetarian",
-    category: "SAVOURY MEAL",
-    name: "Herb Chicken Bowl",
-    description:
-      "Freshly prepared chicken, seasonal vegetables and wholesome ingredients.",
-    price: "$6.50",
-    oldPrice: "$10.00",
-    image: "/images/grain-bowl.jpg",
-    discount: "SAVE 40%",
-  },
-  {
-    id: 2,
-    type: "Bakery",
-    category: "BAKERY BOX",
-    name: "Pastry & Breakfast Box",
-    description:
-      "A selection of freshly baked pastries, desserts and breakfast treats.",
-    price: "$7.20",
-    oldPrice: "$12.00",
-    image: "/images/pastry-box.jpg",
-    discount: "SAVE 40%",
-  },
-  {
-    id: 3,
-    type: "Vegetarian",
-    category: "CHEF SPECIAL",
-    name: "Garden Paneer Bowl",
-    description:
-      "A nourishing bowl with fresh vegetables, paneer and vibrant grains.",
-    price: "$8.40",
-    oldPrice: "$14.00",
-    image: "/images/hero-food.jpg",
-    discount: "SAVE 40%",
-  },
-];
+// FRONTEND FOOD DATA
+import foods from "../data/foods";
 
 const filters = [
   "All Meals",
@@ -48,133 +24,382 @@ const filters = [
   "Bakery & Pastry",
 ];
 
-function AvailableFood() {
-  const [activeFilter, setActiveFilter] = useState("All Meals");
+function AvailableFood({ limit }) {
   const { addToCart } = useCart();
 
+  const [activeFilter, setActiveFilter] =
+    useState("All Meals");
+
+  const [searchTerm, setSearchTerm] =
+    useState("");
+
+  const [addedFood, setAddedFood] =
+    useState(null);
+
+
+  // FILTER AND SEARCH FOODS
+
   const filteredFoods = foods.filter((food) => {
-    if (activeFilter === "All Meals") return true;
-    if (activeFilter === "Bakery & Pastry") return food.type === "Bakery";
-    return food.type === activeFilter;
+    const matchesSearch = food.foodName
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    let matchesFilter = true;
+
+    if (activeFilter === "Vegetarian") {
+      matchesFilter = food.foodType === "Veg";
+    }
+
+    if (activeFilter === "Non-Vegetarian") {
+      matchesFilter = food.foodType === "Non-Veg";
+    }
+
+    if (activeFilter === "Bakery & Pastry") {
+      matchesFilter = food.category === "Bakery";
+    }
+
+    return matchesSearch && matchesFilter;
   });
 
+  const displayedFoods = limit
+    ? filteredFoods.slice(0, limit)
+    : filteredFoods;
+
+  // ADD TO CART
+
+  const handleAddToCart = (food) => {
+    addToCart({
+      id: food.id,
+      name: food.foodName,
+      foodName: food.foodName,
+      foodType: food.foodType,
+      category: food.category,
+      description: food.description,
+      price: food.price,
+      image: food.image,
+      availableQuantity: food.quantity,
+    });
+
+    setAddedFood(food.id);
+
+    setTimeout(() => {
+      setAddedFood(null);
+    }, 1800);
+  };
+
   return (
-    <section
-      id="available-food"
-      className="w-full bg-[#100D10] px-5 py-16 text-white sm:px-8 lg:px-10"
-    >
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-9">
-          <p className="mb-3 text-[11px] font-bold tracking-[2.5px] text-red-400">
-            LESS FOOD WASTE · MORE GOOD
+    <section className="relative overflow-hidden bg-[#100D10] px-6 py-24 text-white">
+
+      {/* BACKGROUND GLOW */}
+
+      <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-red-600/10 blur-[130px]" />
+
+      <div className="pointer-events-none absolute -right-32 bottom-20 h-96 w-96 rounded-full bg-red-700/10 blur-[130px]" />
+
+      <div className="relative mx-auto max-w-7xl">
+
+        {/* SECTION HEADING */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
+          className="mb-12 text-center"
+        >
+
+          <span className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-bold tracking-[3px] text-red-400">
+
+            <Utensils size={15} />
+
+            FRESH & DELICIOUS
+
+          </span>
+
+          <h2 className="mt-5 text-4xl font-black sm:text-5xl">
+
+            Explore Our{" "}
+
+            <span className="text-red-500">
+              Delicious Foods
+            </span>
+
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-2xl text-gray-400">
+            Discover freshly prepared meals, healthy choices
+            and delicious food for every craving.
           </p>
 
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Currently Available Food
-              </h2>
-              <p className="mt-3 text-sm text-gray-400">
-                Choose your favourite meals from our partner hotels.
-              </p>
-            </div>
+        </motion.div>
 
-            <span className="w-fit rounded-full border border-white/10 px-4 py-2 text-xs text-gray-400">
-              48 Partner Hotels
-            </span>
-          </div>
+        {/* SEARCH BAR */}
+
+        <div className="relative mx-auto mb-8 max-w-xl">
+
+          <Search
+            size={21}
+            className="absolute left-5 top-1/2 -translate-y-1/2 text-red-400"
+          />
+
+          <input
+            type="text"
+            placeholder="Search your favourite food..."
+            value={searchTerm}
+            onChange={(e) =>
+              setSearchTerm(e.target.value)
+            }
+            className="w-full rounded-full border border-white/10 bg-[#191417] py-4 pl-14 pr-5 text-white outline-none transition focus:border-red-500"
+          />
+
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-3">
-          {filters.map((item) => (
+        {/* CATEGORY FILTERS */}
+
+        <div className="mb-12 flex flex-wrap justify-center gap-3">
+
+          {filters.map((filter) => (
+
             <button
-              key={item}
-              onClick={() => setActiveFilter(item)}
-              className={`rounded-full px-5 py-3 text-xs font-semibold transition-all duration-300 ${
-                activeFilter === item
-                  ? "bg-[#b52125] text-white shadow-lg shadow-red-950/30"
-                  : "border border-white/15 text-gray-300 hover:border-red-500 hover:bg-[#b52125]"
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              className={`rounded-full border px-5 py-3 text-sm font-semibold transition-all duration-300 ${
+                activeFilter === filter
+                  ? "border-red-500 bg-red-600 text-white shadow-lg shadow-red-900/30"
+                  : "border-white/10 bg-[#191417] text-gray-400 hover:border-red-500 hover:text-white"
               }`}
             >
-              {item}
+
+              {filter}
+
             </button>
+
           ))}
+
         </div>
 
-        {filteredFoods.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredFoods.map((food, index) => (
-              <motion.div
-                key={food.id}
-                initial={{ opacity: 0, y: 25 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#191417] shadow-xl shadow-black/20 transition-all duration-300 hover:-translate-y-2 hover:border-red-500/50"
-              >
-                <div className="relative overflow-hidden">
-                  <img
-                    src={food.image}
-                    alt={food.name}
-                    className="h-[220px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+        {/* FOOD COUNT */}
 
-                  <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-black/75 px-3 py-2 text-[10px] font-bold tracking-wider text-white">
-                    {food.type.toUpperCase()}
-                  </span>
+        <div className="mb-6 flex items-center justify-between">
 
-                  <span className="absolute bottom-4 left-4 rounded-md bg-red-600 px-3 py-2 text-[10px] font-bold text-white">
-                    {food.discount} · AVAILABLE
-                  </span>
-                </div>
+          <p className="text-sm text-gray-400">
 
-                <div className="p-5">
-                  <h3 className="text-lg font-bold transition-colors group-hover:text-red-400">
-                    {food.name}
-                  </h3>
+            Showing{" "}
 
-                  <p className="mt-2 min-h-[48px] text-xs leading-6 text-gray-400">
-                    {food.description}
-                  </p>
+            <span className="font-bold text-red-400">
+              {displayedFoods.length}
+            </span>{" "}
 
-                  <div className="mt-5 flex items-center gap-3">
-                    <span className="text-xl font-extrabold text-white">
-                      {food.price}
-                    </span>
+            delicious meals
 
-                    <span className="text-xs text-gray-500 line-through">
-                      {food.oldPrice}
-                    </span>
-
-                    <span className="ml-auto text-[10px] font-semibold text-green-400">
-                      PICKUP TODAY
-                    </span>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                    <span className="text-[11px] text-gray-400">
-                      ◷ PICKUP
-                    </span>
-
-                    <button
-                      onClick={() => {
-                        addToCart(food);
-                        alert(`${food.name} added to cart!`);
-                      }}
-                      className="rounded-lg bg-[#b52125] px-5 py-2.5 text-xs font-bold transition-all duration-300 hover:bg-red-600"
-                    >
-                      Add to Cart +
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          <p className="py-16 text-center text-gray-400">
-            No food items available in this category.
           </p>
+
+          <span className="flex items-center gap-2 text-sm text-green-400">
+
+            <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
+
+            Frontend Menu
+
+          </span>
+
+        </div>
+
+        {/* FOOD CARDS */}
+
+        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+          {displayedFoods.map((food, index) => (
+
+            <motion.article
+              key={food.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{
+                duration: 0.5,
+                delay: Math.min(index * 0.07, 0.4),
+              }}
+              whileHover={{ y: -8 }}
+              className="group overflow-hidden rounded-2xl border border-white/10 bg-[#191417] shadow-xl shadow-black/20 transition-all hover:border-red-500/40 hover:shadow-red-950/30"
+            >
+
+              {/* FOOD IMAGE */}
+
+              <div className="relative h-56 overflow-hidden">
+
+                <img
+                  src={food.image}
+                  alt={food.foodName}
+                  loading="lazy"
+                  onError={(e) => {
+                    const fallback =
+                      food.foodType === "Veg"
+                        ? "/images/vegetarian-food-bg.jpg"
+                        : "/images/non-vegetarian-food-bg.jpg";
+
+                    if (!e.currentTarget.src.endsWith(fallback)) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+
+                {/* VEG / NON VEG BADGE */}
+
+                <span
+                  className={`absolute left-3 top-3 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold backdrop-blur-md ${
+                    food.foodType === "Veg"
+                      ? "border-green-400/30 bg-green-950/80 text-green-400"
+                      : "border-red-400/30 bg-red-950/80 text-red-400"
+                  }`}
+                >
+
+                  {food.foodType === "Veg" ? (
+                    <Leaf size={13} />
+                  ) : (
+                    <Drumstick size={13} />
+                  )}
+
+                  {food.foodType}
+
+                </span>
+
+                {/* AVAILABLE BADGE */}
+
+                <span className="absolute bottom-3 left-3 rounded-full bg-black/50 px-3 py-1.5 text-xs text-green-400 backdrop-blur-md">
+
+                  Available
+
+                </span>
+
+              </div>
+
+              {/* FOOD DETAILS */}
+
+              <div className="p-5">
+
+                <p className="mb-2 text-xs font-bold uppercase tracking-[2px] text-red-400">
+
+                  {food.category}
+
+                </p>
+
+                <h3 className="text-xl font-bold text-white">
+
+                  {food.foodName}
+
+                </h3>
+
+                <p className="mt-3 min-h-[48px] text-sm leading-6 text-gray-400">
+
+                  {food.description}
+
+                </p>
+
+                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-5">
+
+                  <div>
+
+                    <p className="text-xs text-gray-500">
+                      Price
+                    </p>
+
+                    <p className="text-2xl font-black text-red-400">
+
+                      ₹{food.price}
+
+                    </p>
+
+                  </div>
+
+                  {/* ADD TO CART BUTTON */}
+
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => handleAddToCart(food)}
+                    className={`flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition-all ${
+                      addedFood === food.id
+                        ? "bg-green-600 text-white"
+                        : "bg-gradient-to-r from-red-500 to-red-700 text-white hover:brightness-110"
+                    }`}
+                  >
+
+                    {addedFood === food.id ? (
+
+                      <>
+                        <CheckCircle size={17} />
+                        Added
+                      </>
+
+                    ) : (
+
+                      <>
+                        <ShoppingCart size={17} />
+                        Add to Cart
+                      </>
+
+                    )}
+
+                  </motion.button>
+
+                </div>
+
+              </div>
+
+            </motion.article>
+
+          ))}
+
+        </div>
+
+        {/* NO FOOD FOUND */}
+
+        {displayedFoods.length === 0 && (
+
+          <div className="py-20 text-center">
+
+            <Search
+              size={45}
+              className="mx-auto mb-4 text-red-400"
+            />
+
+            <h3 className="text-2xl font-bold">
+              No Food Found
+            </h3>
+
+            <p className="mt-3 text-gray-400">
+              Try searching for another food item.
+            </p>
+
+          </div>
+
         )}
+
+        {/* VIEW FULL FOOD MENU */}
+
+        {limit && filteredFoods.length > limit && (
+
+          <div className="mt-14 text-center">
+
+            <Link
+              to="/food-menu"
+              className="inline-flex items-center gap-3 rounded-full border border-red-500/30 bg-red-500/10 px-7 py-4 font-bold text-red-400 transition hover:bg-red-600 hover:text-white"
+            >
+
+              View Full Food Menu
+
+              <ArrowRight size={20} />
+
+            </Link>
+
+          </div>
+
+        )}
+
       </div>
+
     </section>
   );
 }

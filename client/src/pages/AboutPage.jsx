@@ -1,4 +1,6 @@
+import aboutBg from "../assets/images/about-bg.png";
 import React, { useEffect, useState } from "react";
+
 const features = [
   {
     icon: "🍔",
@@ -13,7 +15,7 @@ const features = [
   {
     icon: "♻️",
     title: "Food Rescue",
-    text: "Reduce food waste by making surplus food available to customers at affordable prices.",
+    text: "Reduce food waste by making surplus food available at affordable prices.",
   },
   {
     icon: "🚚",
@@ -138,17 +140,17 @@ const faqs = [
   {
     question: "How does FoodSphere work?",
     answer:
-      "Customers can browse food items, select their favourite meals, add them to the cart and place orders through the platform.",
+      "Customers can browse food items, add them to the cart and place orders through the platform.",
   },
   {
     question: "What is the Allergy Alert feature?",
     answer:
-      "Allergy Alert provides food ingredient and allergy information to help customers make more informed food choices.",
+      "Allergy Alert provides food ingredient and allergy information to help customers make informed food choices.",
   },
   {
     question: "What is Food Rescue?",
     answer:
-      "Food Rescue aims to reduce food waste by making surplus food available to customers at affordable prices.",
+      "Food Rescue aims to reduce food waste by making surplus food available at affordable prices.",
   },
   {
     question: "Can vendors manage their food items?",
@@ -158,7 +160,7 @@ const faqs = [
   {
     question: "Can customers share feedback?",
     answer:
-      "Yes. Customers can provide ratings and reviews to share their experiences with other users.",
+      "Yes. Customers can provide ratings and reviews to share their experiences.",
   },
 ];
 
@@ -166,7 +168,9 @@ function AboutPage() {
   const [activeFaq, setActiveFaq] = useState(null);
 
   useEffect(() => {
-    const elements = document.querySelectorAll(".about-reveal");
+    const elements = document.querySelectorAll(
+      ".about-page .about-reveal"
+    );
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -187,14 +191,31 @@ function AboutPage() {
 
   return (
     <div className="about-page">
-      
 
       <style>{`
 
+        /* ==============================
+           FULL PAGE BACKGROUND IMAGE
+        ============================== */
+
         .about-page {
-          background: #100e11;
+          background-color: #100e11;
+
+          background-image:
+            linear-gradient(
+              rgba(0, 0, 0, 0.40),
+              rgba(0, 0, 0, 0.40)
+            ),
+            url("${aboutBg}");
+
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          background-attachment: fixed;
+
           color: white;
           min-height: 100vh;
+          width: 100%;
           overflow-x: hidden;
           font-family: Arial, sans-serif;
         }
@@ -208,6 +229,10 @@ function AboutPage() {
           max-width: 100%;
         }
 
+        /* ==============================
+           COMMON STYLES
+        ============================== */
+
         .about-label {
           color: #ff5555;
           font-size: 13px;
@@ -216,6 +241,33 @@ function AboutPage() {
           text-transform: uppercase;
         }
 
+        .about-section {
+          padding: 85px 8%;
+          text-align: center;
+          background: transparent;
+        }
+
+        .section-title {
+          font-size: clamp(32px, 4vw, 46px);
+          margin: 15px 0;
+          font-weight: 800;
+        }
+
+        .section-title span {
+          color: #ff5555;
+        }
+
+        .section-description {
+          color: #d1c9ce;
+          max-width: 680px;
+          margin: 0 auto 45px;
+          line-height: 1.8;
+        }
+
+        /* ==============================
+           HERO SECTION
+        ============================== */
+
         .about-hero {
           min-height: 590px;
           padding: 85px 8%;
@@ -223,9 +275,7 @@ function AboutPage() {
           align-items: center;
           justify-content: space-between;
           gap: 50px;
-          background:
-            radial-gradient(circle at 80% 40%, #491b20, transparent 40%),
-            #100e11;
+          background: transparent;
         }
 
         .about-hero-content {
@@ -240,14 +290,12 @@ function AboutPage() {
           font-weight: 800;
         }
 
-        .about-hero h1 span,
-        .section-title span,
-        .story-content h2 span {
+        .about-hero h1 span {
           color: #ff5555;
         }
 
         .about-hero p {
-          color: #c4bfc2;
+          color: #d1c9ce;
           font-size: 17px;
           line-height: 1.9;
           max-width: 520px;
@@ -261,6 +309,7 @@ function AboutPage() {
           border-radius: 28px;
           box-shadow: 0 20px 70px #ff333344;
           animation: floatImage 4s ease-in-out infinite;
+          border: 1px solid #ff555544;
         }
 
         .about-button {
@@ -282,23 +331,9 @@ function AboutPage() {
           box-shadow: 0 10px 30px #ff555544;
         }
 
-        .about-section {
-          padding: 85px 8%;
-          text-align: center;
-        }
-
-        .section-title {
-          font-size: clamp(32px, 4vw, 46px);
-          margin: 15px 0;
-          font-weight: 800;
-        }
-
-        .section-description {
-          color: #aaa;
-          max-width: 680px;
-          margin: 0 auto 45px;
-          line-height: 1.8;
-        }
+        /* ==============================
+           SCROLL ANIMATION
+        ============================== */
 
         .about-reveal {
           opacity: 0;
@@ -310,6 +345,10 @@ function AboutPage() {
           opacity: 1;
           transform: translateY(0);
         }
+
+        /* ==============================
+           OUR STORY
+        ============================== */
 
         .story-container {
           display: flex;
@@ -341,18 +380,73 @@ function AboutPage() {
           margin: 18px 0;
         }
 
+        .story-content h2 span {
+          color: #ff5555;
+        }
+
         .story-content p {
-          color: #bdb7ba;
+          color: #d1c9ce;
           line-height: 1.9;
           font-size: 16px;
           margin-bottom: 15px;
         }
 
-        .features-section {
-          background:
-            radial-gradient(circle at top, #35171d, transparent 65%),
-            #171317;
+        /* ==============================
+           TRANSPARENT SECTIONS
+        ============================== */
+
+        .features-section,
+        .benefits-section,
+        .journey-section,
+        .achievement-section,
+        .values-section,
+        .impact-section,
+        .testimonial-section,
+        .faq-section {
+          background: transparent;
         }
+
+        /* ==============================
+           PREMIUM GLASS CARDS
+        ============================== */
+
+        .feature-card,
+        .benefit-card,
+        .mission-card,
+        .journey-box,
+        .achievement-card,
+        .value-card,
+        .testimonial-card,
+        .faq-item {
+          background: linear-gradient(
+            145deg,
+            rgba(48, 33, 39, 0.70),
+            rgba(19, 15, 19, 0.75)
+          );
+
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+
+          border: 1px solid rgba(255, 85, 85, 0.25);
+          border-radius: 24px;
+          transition: all .4s ease;
+        }
+
+        .feature-card:hover,
+        .benefit-card:hover,
+        .mission-card:hover,
+        .journey-box:hover,
+        .achievement-card:hover,
+        .value-card:hover,
+        .testimonial-card:hover {
+          transform: translateY(-10px);
+          border-color: #ff5555;
+          box-shadow: 0 15px 40px #ff333344;
+        }
+
+        /* ==============================
+           FEATURES
+        ============================== */
 
         .features-grid {
           display: grid;
@@ -364,12 +458,8 @@ function AboutPage() {
         .feature-card {
           position: relative;
           overflow: hidden;
-          background: linear-gradient(145deg, #302127, #191519);
           padding: 40px 25px;
-          border: 1px solid #493039;
-          border-radius: 24px;
           text-align: center;
-          transition: all .4s ease;
         }
 
         .feature-card::before {
@@ -383,12 +473,6 @@ function AboutPage() {
           top: -65px;
           right: -65px;
           transition: .5s;
-        }
-
-        .feature-card:hover {
-          transform: translateY(-12px);
-          border-color: #ff5555;
-          box-shadow: 0 15px 40px #ff333344;
         }
 
         .feature-card:hover::before {
@@ -422,14 +506,14 @@ function AboutPage() {
         }
 
         .feature-card p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           font-size: 14px;
           line-height: 1.9;
         }
 
-        .benefits-section {
-          background: #100e11;
-        }
+        /* ==============================
+           BENEFITS
+        ============================== */
 
         .benefits-grid {
           display: grid;
@@ -440,16 +524,6 @@ function AboutPage() {
 
         .benefit-card {
           padding: 35px 20px;
-          border-radius: 23px;
-          background: linear-gradient(145deg, #302127, #191519);
-          border: 1px solid #493039;
-          transition: .4s;
-        }
-
-        .benefit-card:hover {
-          transform: translateY(-10px);
-          border-color: #ff5555;
-          box-shadow: 0 15px 40px #ff333322;
         }
 
         .benefit-icon {
@@ -463,10 +537,14 @@ function AboutPage() {
         }
 
         .benefit-card p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           font-size: 13px;
           line-height: 1.8;
         }
+
+        /* ==============================
+           MISSION AND VISION
+        ============================== */
 
         .mission-container {
           display: grid;
@@ -477,17 +555,7 @@ function AboutPage() {
 
         .mission-card {
           padding: 40px;
-          border-radius: 25px;
           text-align: left;
-          background: linear-gradient(135deg, #291a20, #171317);
-          border: 1px solid #493039;
-          transition: .4s;
-        }
-
-        .mission-card:hover {
-          transform: translateY(-10px);
-          border-color: #ff5555;
-          box-shadow: 0 15px 40px #ff333322;
         }
 
         .mission-card h3 {
@@ -497,7 +565,7 @@ function AboutPage() {
         }
 
         .mission-card p {
-          color: #c2babe;
+          color: #d1c9ce;
           line-height: 1.9;
         }
 
@@ -506,11 +574,9 @@ function AboutPage() {
           margin-bottom: 20px;
         }
 
-        /* OUR JOURNEY */
-
-        .journey-section {
-          background: #100e11;
-        }
+        /* ==============================
+           OUR JOURNEY
+        ============================== */
 
         .journey-timeline {
           max-width: 850px;
@@ -527,6 +593,7 @@ function AboutPage() {
           width: 2px;
           background: #ff5555;
           transform: translateX(-50%);
+          box-shadow: 0 0 15px #ff5555;
         }
 
         .journey-item {
@@ -541,16 +608,7 @@ function AboutPage() {
         }
 
         .journey-box {
-          background: linear-gradient(145deg, #302127, #191519);
-          border: 1px solid #493039;
-          border-radius: 20px;
           padding: 28px;
-          transition: .3s;
-        }
-
-        .journey-box:hover {
-          transform: translateY(-7px);
-          border-color: #ff5555;
         }
 
         .journey-year {
@@ -567,16 +625,14 @@ function AboutPage() {
         }
 
         .journey-box p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           line-height: 1.8;
           font-size: 14px;
         }
 
-        /* ACHIEVEMENTS */
-
-        .achievement-section {
-          background: #171317;
-        }
+        /* ==============================
+           ACHIEVEMENTS
+        ============================== */
 
         .achievement-grid {
           display: grid;
@@ -587,18 +643,9 @@ function AboutPage() {
 
         .achievement-card {
           padding: 35px 15px;
-          border-radius: 22px;
-          background: linear-gradient(145deg, #302127, #191519);
-          border: 1px solid #493039;
-          transition: .3s;
         }
 
-        .achievement-card:hover {
-          transform: translateY(-10px);
-          border-color: #ff5555;
-        }
-
-        .achievement-card .achievement-icon {
+        .achievement-icon {
           font-size: 38px;
           margin-bottom: 15px;
         }
@@ -611,15 +658,13 @@ function AboutPage() {
         }
 
         .achievement-card p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           font-size: 14px;
         }
 
-        /* CORE VALUES */
-
-        .values-section {
-          background: #100e11;
-        }
+        /* ==============================
+           CORE VALUES
+        ============================== */
 
         .values-grid {
           display: grid;
@@ -630,16 +675,6 @@ function AboutPage() {
 
         .value-card {
           padding: 32px 20px;
-          background: linear-gradient(145deg, #302127, #191519);
-          border: 1px solid #493039;
-          border-radius: 22px;
-          transition: .3s;
-        }
-
-        .value-card:hover {
-          transform: translateY(-10px);
-          border-color: #ff5555;
-          box-shadow: 0 12px 35px #ff333322;
         }
 
         .value-icon {
@@ -653,16 +688,14 @@ function AboutPage() {
         }
 
         .value-card p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           font-size: 14px;
           line-height: 1.8;
         }
 
-        /* FOOD RESCUE IMPACT */
-
-        .impact-section {
-          background: #171317;
-        }
+        /* ==============================
+           FOOD RESCUE IMPACT
+        ============================== */
 
         .impact-container {
           display: flex;
@@ -685,7 +718,7 @@ function AboutPage() {
         }
 
         .impact-content p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           line-height: 1.9;
           margin-bottom: 15px;
         }
@@ -698,11 +731,9 @@ function AboutPage() {
           box-shadow: 0 15px 45px #ff333322;
         }
 
-        /* TESTIMONIALS */
-
-        .testimonial-section {
-          background: #100e11;
-        }
+        /* ==============================
+           TESTIMONIALS
+        ============================== */
 
         .testimonial-grid {
           display: grid;
@@ -713,16 +744,7 @@ function AboutPage() {
 
         .testimonial-card {
           padding: 32px;
-          border: 1px solid #493039;
-          background: linear-gradient(145deg, #302127, #191519);
-          border-radius: 22px;
           text-align: left;
-          transition: .3s;
-        }
-
-        .testimonial-card:hover {
-          transform: translateY(-8px);
-          border-color: #ff5555;
         }
 
         .testimonial-stars {
@@ -732,7 +754,7 @@ function AboutPage() {
         }
 
         .testimonial-card > p {
-          color: #c1b8bd;
+          color: #d1c9ce;
           line-height: 1.9;
           font-size: 14px;
           min-height: 100px;
@@ -765,11 +787,9 @@ function AboutPage() {
           font-size: 12px;
         }
 
-        /* FAQ */
-
-        .faq-section {
-          background: #171317;
-        }
+        /* ==============================
+           FAQ
+        ============================== */
 
         .faq-container {
           max-width: 850px;
@@ -779,8 +799,6 @@ function AboutPage() {
 
         .faq-item {
           margin-bottom: 15px;
-          border: 1px solid #493039;
-          background: #211a20;
           border-radius: 15px;
           overflow: hidden;
         }
@@ -807,20 +825,23 @@ function AboutPage() {
         }
 
         .faq-answer {
-          color: #c1b8bd;
+          color: #d1c9ce;
           padding: 0 25px 22px;
           line-height: 1.8;
           font-size: 14px;
+          animation: faqOpen .3s ease;
         }
 
-        /* FOOTER */
+        /* ==============================
+           FOOTER
+        ============================== */
 
         .about-footer {
           padding: 30px;
-          background: #090809;
+          background: rgba(0, 0, 0, 0.30);
           text-align: center;
-          color: #999;
-          border-top: 1px solid #292329;
+          color: #bbb;
+          border-top: 1px solid #ff555533;
         }
 
         .about-footer span {
@@ -828,13 +849,16 @@ function AboutPage() {
           font-weight: bold;
         }
 
-        /* ANIMATIONS */
+        /* ==============================
+           ANIMATIONS
+        ============================== */
 
         @keyframes slideLeft {
           from {
             opacity: 0;
             transform: translateX(-50px);
           }
+
           to {
             opacity: 1;
             transform: translateX(0);
@@ -845,27 +869,42 @@ function AboutPage() {
           0%, 100% {
             transform: translateY(0);
           }
+
           50% {
             transform: translateY(-15px);
           }
         }
 
-        /* RESPONSIVE */
-
-        @media (max-width: 1000px) {
-          .features-grid,
-          .benefits-grid,
-          .achievement-grid,
-          .values-grid {
-            grid-template-columns: repeat(2, 1fr);
+        @keyframes faqOpen {
+          from {
+            opacity: 0;
+            transform: translateY(-8px);
           }
 
-          .testimonial-grid {
-            grid-template-columns: repeat(2, 1fr);
+          to {
+            opacity: 1;
+            transform: translateY(0);
           }
         }
 
+        /* ==============================
+           RESPONSIVE DESIGN
+        ============================== */
+
+        @media (max-width: 1000px) {
+
+          .features-grid,
+          .benefits-grid,
+          .achievement-grid,
+          .values-grid,
+          .testimonial-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+
+        }
+
         @media (max-width: 900px) {
+
           .about-hero {
             flex-direction: column;
             text-align: center;
@@ -890,9 +929,18 @@ function AboutPage() {
           .impact-image {
             width: 100%;
           }
+
         }
 
         @media (max-width: 600px) {
+
+          .about-page {
+            background-attachment: scroll;
+            background-size: auto 100vh;
+            background-repeat: repeat-y;
+            background-position: center top;
+          }
+
           .about-hero {
             padding: 65px 6%;
           }
@@ -940,15 +988,20 @@ function AboutPage() {
           .impact-image {
             height: 280px;
           }
+
         }
 
         @media (prefers-reduced-motion: reduce) {
+
           .about-reveal,
           .about-hero-content,
           .about-hero-image {
             animation: none !important;
             transition: none !important;
+            opacity: 1;
+            transform: none;
           }
+
         }
 
       `}</style>
@@ -956,7 +1009,9 @@ function AboutPage() {
       {/* HERO SECTION */}
 
       <section className="about-hero">
+
         <div className="about-hero-content">
+
           <div className="about-label">
             Welcome to FoodSphere
           </div>
@@ -978,6 +1033,7 @@ function AboutPage() {
           <a href="#our-story" className="about-button">
             Discover Our Story →
           </a>
+
         </div>
 
         <img
@@ -985,12 +1041,15 @@ function AboutPage() {
           src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85"
           alt="Fresh healthy food"
         />
+
       </section>
 
       {/* OUR STORY */}
 
       <section className="about-section" id="our-story">
+
         <div className="story-container about-reveal">
+
           <img
             className="story-image"
             src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85"
@@ -998,6 +1057,7 @@ function AboutPage() {
           />
 
           <div className="story-content">
+
             <div className="about-label">
               Who We Are
             </div>
@@ -1020,16 +1080,20 @@ function AboutPage() {
 
             <p>
               With special features like Allergy Alert and Food
-              Rescue, FoodSphere promotes safer food choices
+              Rescue, FoodSphere promotes informed food choices
               and helps reduce unnecessary food waste.
             </p>
+
           </div>
+
         </div>
+
       </section>
 
       {/* CORE FEATURES */}
 
       <section className="about-section features-section">
+
         <div className="about-label">
           Powerful Features
         </div>
@@ -1044,22 +1108,34 @@ function AboutPage() {
         </p>
 
         <div className="features-grid">
+
           {features.map((feature, index) => (
-            <div className="feature-card about-reveal" key={index}>
+
+            <div
+              className="feature-card about-reveal"
+              key={index}
+            >
+
               <div className="feature-icon">
                 {feature.icon}
               </div>
 
               <h3>{feature.title}</h3>
+
               <p>{feature.text}</p>
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
       {/* WHY CHOOSE US */}
 
       <section className="about-section benefits-section">
+
         <div className="about-label">
           What Makes Us Special
         </div>
@@ -1074,22 +1150,34 @@ function AboutPage() {
         </p>
 
         <div className="benefits-grid">
+
           {benefits.map((item, index) => (
-            <div className="benefit-card about-reveal" key={index}>
+
+            <div
+              className="benefit-card about-reveal"
+              key={index}
+            >
+
               <div className="benefit-icon">
                 {item.icon}
               </div>
 
               <h3>{item.title}</h3>
+
               <p>{item.text}</p>
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
       {/* MISSION AND VISION */}
 
       <section className="about-section features-section">
+
         <div className="about-label">
           Our Purpose
         </div>
@@ -1104,8 +1192,13 @@ function AboutPage() {
         </p>
 
         <div className="mission-container">
+
           <div className="mission-card about-reveal">
-            <div className="mission-icon">🎯</div>
+
+            <div className="mission-icon">
+              🎯
+            </div>
+
             <h3>Our Mission</h3>
 
             <p>
@@ -1114,10 +1207,15 @@ function AboutPage() {
               and reduce food waste through technology and
               community participation.
             </p>
+
           </div>
 
           <div className="mission-card about-reveal">
-            <div className="mission-icon">🌟</div>
+
+            <div className="mission-icon">
+              🌟
+            </div>
+
             <h3>Our Vision</h3>
 
             <p>
@@ -1126,13 +1224,17 @@ function AboutPage() {
               everyone can enjoy good food and make healthier
               food choices.
             </p>
+
           </div>
+
         </div>
+
       </section>
 
       {/* OUR JOURNEY */}
 
       <section className="about-section journey-section">
+
         <div className="about-label">
           Our Growth
         </div>
@@ -1147,24 +1249,38 @@ function AboutPage() {
         </p>
 
         <div className="journey-timeline">
+
           {journey.map((item, index) => (
-            <div className="journey-item about-reveal" key={index}>
+
+            <div
+              className="journey-item about-reveal"
+              key={index}
+            >
+
               <div className="journey-box">
+
                 <div className="journey-year">
                   STEP {item.year}
                 </div>
 
                 <h3>{item.title}</h3>
+
                 <p>{item.text}</p>
+
               </div>
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
       {/* ACHIEVEMENTS */}
 
       <section className="about-section achievement-section">
+
         <div className="about-label">
           FoodSphere At A Glance
         </div>
@@ -1174,12 +1290,19 @@ function AboutPage() {
         </h2>
 
         <p className="section-description">
-          A quick look at the key elements that make our platform special.
+          A quick look at the key elements that make
+          our platform special.
         </p>
 
         <div className="achievement-grid">
+
           {achievements.map((item, index) => (
-            <div className="achievement-card about-reveal" key={index}>
+
+            <div
+              className="achievement-card about-reveal"
+              key={index}
+            >
+
               <div className="achievement-icon">
                 {item.icon}
               </div>
@@ -1189,14 +1312,19 @@ function AboutPage() {
               </div>
 
               <p>{item.label}</p>
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
       {/* CORE VALUES */}
 
       <section className="about-section values-section">
+
         <div className="about-label">
           What We Believe
         </div>
@@ -1211,24 +1339,38 @@ function AboutPage() {
         </p>
 
         <div className="values-grid">
+
           {values.map((item, index) => (
-            <div className="value-card about-reveal" key={index}>
+
+            <div
+              className="value-card about-reveal"
+              key={index}
+            >
+
               <div className="value-icon">
                 {item.icon}
               </div>
 
               <h3>{item.title}</h3>
+
               <p>{item.text}</p>
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
       {/* FOOD RESCUE IMPACT */}
 
       <section className="about-section impact-section">
+
         <div className="impact-container about-reveal">
+
           <div className="impact-content">
+
             <div className="about-label">
               Making A Difference
             </div>
@@ -1254,6 +1396,7 @@ function AboutPage() {
             <a href="/blog" className="about-button">
               Explore Our Blogs →
             </a>
+
           </div>
 
           <img
@@ -1261,12 +1404,15 @@ function AboutPage() {
             src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=85"
             alt="Fresh vegetables and healthy food"
           />
+
         </div>
+
       </section>
 
       {/* TESTIMONIALS */}
 
       <section className="about-section testimonial-section">
+
         <div className="about-label">
           Community Feedback
         </div>
@@ -1276,12 +1422,19 @@ function AboutPage() {
         </h2>
 
         <p className="section-description">
-          Sample feedback illustrating the experiences FoodSphere aims to provide.
+          Sample feedback illustrating the experiences
+          FoodSphere aims to provide.
         </p>
 
         <div className="testimonial-grid">
+
           {testimonials.map((item, index) => (
-            <div className="testimonial-card about-reveal" key={index}>
+
+            <div
+              className="testimonial-card about-reveal"
+              key={index}
+            >
+
               <div className="testimonial-stars">
                 ★★★★★
               </div>
@@ -1289,23 +1442,33 @@ function AboutPage() {
               <p>"{item.text}"</p>
 
               <div className="testimonial-user">
+
                 <div className="testimonial-avatar">
                   {item.icon}
                 </div>
 
                 <div>
+
                   <h4>{item.name}</h4>
+
                   <span>{item.role}</span>
+
                 </div>
+
               </div>
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
-      {/* FAQ */}
+      {/* FAQ SECTION */}
 
       <section className="about-section faq-section">
+
         <div className="about-label">
           Need To Know
         </div>
@@ -1319,37 +1482,56 @@ function AboutPage() {
         </p>
 
         <div className="faq-container">
+
           {faqs.map((item, index) => (
-            <div className="faq-item about-reveal" key={index}>
+
+            <div
+              className="faq-item about-reveal"
+              key={index}
+            >
+
               <button
                 className="faq-question"
                 onClick={() =>
-                  setActiveFaq(activeFaq === index ? null : index)
+                  setActiveFaq(
+                    activeFaq === index ? null : index
+                  )
                 }
                 aria-expanded={activeFaq === index}
               >
+
                 {item.question}
 
                 <span>
                   {activeFaq === index ? "−" : "+"}
                 </span>
+
               </button>
 
               {activeFaq === index && (
+
                 <div className="faq-answer">
                   {item.answer}
                 </div>
+
               )}
+
             </div>
+
           ))}
+
         </div>
+
       </section>
 
       {/* FOOTER */}
 
       <footer className="about-footer">
+
         © 2026 <span>FoodSphere</span>. All Rights Reserved.
+
       </footer>
+
     </div>
   );
 }

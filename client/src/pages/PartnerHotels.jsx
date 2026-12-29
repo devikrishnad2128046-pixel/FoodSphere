@@ -1,0 +1,5 @@
+import { Link } from "react-router-dom";
+import { BadgeCheck, MapPin } from "lucide-react";
+import { partnerHotels } from "../data/rescueFoods";
+import RescueHeader from "../components/rescue/RescueHeader";
+export default function PartnerHotels() { return <main className="min-h-screen bg-[#100D10] text-white"><RescueHeader eyebrow="PARTNER HOTELS" /><section className="mx-auto max-w-6xl px-6 py-12 md:px-12"><div className="grid gap-6 md:grid-cols-3">{partnerHotels.map((hotel) => <article key={hotel.id} className="overflow-hidden rounded-3xl border border-white/10 bg-[#191417]"><img src={hotel.image} alt={hotel.name} className="h-48 w-full object-cover" /><div className="p-5"><h2 className="text-xl font-bold">{hotel.name} <BadgeCheck size={17} className="ml-1 inline text-green-300" /></h2><p className="mt-2 text-sm text-gray-400"><MapPin size={15} className="mr-1 inline text-red-300" />{hotel.location}</p><Link to={`/hotel/${hotel.id}`} className="mt-5 block rounded-xl bg-red-600 px-4 py-3 text-center font-bold">Explore hotel meals</Link></div></article>)}</div></section></main>; }

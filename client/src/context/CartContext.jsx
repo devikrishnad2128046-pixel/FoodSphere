@@ -62,7 +62,7 @@ export function CartProvider({ children }) {
           ...food,
           id: foodId,
           price: getPrice(food.price),
-          quantity: 1,
+          quantity: Number(food.cartQuantity) > 0 ? Number(food.cartQuantity) : 1,
         },
       ];
     });

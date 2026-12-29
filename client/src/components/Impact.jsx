@@ -46,7 +46,7 @@ function Impact() {
       {/* Background Image */}
       <div
         className="absolute inset-0 -z-20 bg-cover bg-center"
-        style={{ backgroundImage: "url('../src/assets/images/Moody Steaming Salad Bowl Banner.png')" }}
+        style={{ backgroundImage: "url('/images/home-bg.png')" }}
       />
 
       {/* Dark Overlay */}
