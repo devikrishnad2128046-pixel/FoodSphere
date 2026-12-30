@@ -1,3 +1,4 @@
+import myOrdersBg from "../assets/images/my-orders-bg.png";
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,11 +22,12 @@ import Navbar from "../components/Navbar";
 
 
 function MyOrders() {
-  const [email, setEmail] = useState(
+  const [foodSearch, setFoodSearch] = useState("");
+
+  const [activeEmail] = useState(
     () => localStorage.getItem("foodsphereOrderEmail") || ""
   );
 
-  const [activeEmail, setActiveEmail] = useState("");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -107,25 +109,15 @@ function MyOrders() {
   // AUTOMATICALLY LOAD ORDERS
 
   useEffect(() => {
-    fetchOrders("");
-  }, [fetchOrders]);
+    fetchOrders(activeEmail);
+  }, [fetchOrders, activeEmail]);
 
   // SEARCH ORDERS
 
   const handleSearch = (e) => {
     e.preventDefault();
-
-    const customerEmail = email.trim().toLowerCase();
-
-    localStorage.setItem(
-      "foodsphereOrderEmail",
-      customerEmail
-    );
-
-    setActiveEmail(customerEmail);
     setFilter("All");
-
-    fetchOrders(customerEmail);
+    fetchOrders(activeEmail);
   };
 
   // CANCEL ORDER
@@ -179,6 +171,12 @@ function MyOrders() {
   // FILTER ORDERS
 
   const filteredOrders = orders.filter((order) =>
+    (order.items || []).some((item) =>
+      String(item.foodName || item.name || "")
+        .toLowerCase()
+        .includes(foodSearch.trim().toLowerCase())
+    )
+  ).filter((order) =>
     filter === "All"
       ? true
       : order.orderStatus === filter
@@ -243,7 +241,12 @@ function MyOrders() {
           initial={{ opacity: 0, y: 35 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="mb-14 text-center"
+          className="relative isolate left-1/2 w-screen -translate-x-1/2 -mt-32 mb-14 flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-24 text-center"
+          style={{
+            backgroundImage: `linear-gradient(to bottom, rgba(16,13,16,0.25), rgba(16,13,16,0.35), #100d10), url(${myOrdersBg})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
         >
 
           <span className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-5 py-2 text-sm text-red-400">
@@ -276,16 +279,16 @@ function MyOrders() {
 
           <div className="relative flex-1">
 
-            <Mail
+            <Search
               size={20}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
             />
 
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your order email"
+              type="text"
+              value={foodSearch}
+              onChange={(e) => setFoodSearch(e.target.value)}
+              placeholder="Search food name..."
               required
               className="w-full rounded-xl border border-white/10 bg-black/30 py-4 pl-12 pr-4 outline-none transition focus:border-red-500"
             />
@@ -302,7 +305,7 @@ function MyOrders() {
 
             <Search size={19} />
 
-            Find Orders
+            Search Food
 
           </motion.button>
 
@@ -657,7 +660,7 @@ function MyOrders() {
                   <div className="mt-7 flex flex-col gap-3 sm:flex-row">
 
                     <Link
-                      to={`/track-order/${order._id}?email=${encodeURIComponent(activeEmail)}`}
+                      to={`/track-order/${order._id}?email=${encodeURIComponent(order.email || activeEmail)}`}
                       className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-red-700 to-red-500 py-4 font-bold transition hover:opacity-90"
                     >
 
@@ -737,7 +740,7 @@ function MyOrders() {
 
                 {searched
                   ? "No orders match your selected filter."
-                  : "Enter the email address used when placing your order."}
+                  : "Search for your ordered food by name."}
 
               </p>
 

@@ -1,7 +1,23 @@
 import React from "react";
+import { useCart } from "../context/CartContext";
+import { useNavigate } from "react-router-dom";
+import { checkAllergy, checkDietary } from "../utils/allergyCheck";
 import { ArrowRight, ClipboardCheck, ShoppingBag, Trash2 } from "lucide-react";
 
 function DietaryCheck() {
+  const { cartItems, totalItems, totalPrice, clearCart } = useCart();
+  const navigate = useNavigate();
+
+  let profile = {};
+
+  try {
+    profile = JSON.parse(
+      localStorage.getItem("foodsphereProfile") || "{}"
+    ) || {};
+  } catch {
+    profile = {};
+  }
+
   return (
     <section className="relative overflow-hidden bg-[#100b10] px-4 py-20 text-white sm:px-8 lg:py-28">
       <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-red-700/10 blur-[140px]" />
@@ -31,7 +47,7 @@ function DietaryCheck() {
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-2 text-red-300">
               <ShoppingBag size={12} />
-              CART (1)
+              CART ({totalItems})
             </span>
 
             <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-gray-400">
@@ -46,16 +62,83 @@ function DietaryCheck() {
 
         </div>
 
-        <div className="mt-7 flex min-h-[150px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] px-5 py-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.06] text-gray-500">
-            <ShoppingBag size={22} />
-          </div>
+        <div className="mt-7 space-y-4">
 
-          <p className="mt-4 text-sm font-semibold text-gray-300">
-            Your cart is empty. Add a meal to continue your order.
+          {cartItems.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-gray-400">
+              Your cart is empty. Add a meal to continue.
+            </div>
+          ) : (
+            cartItems.map((food, index) => {
+              const allergy = checkAllergy(food, profile.allergies);
+              const dietary = checkDietary(food, profile.preference);
+
+              return (
+                <div
+                  key={food.id || food._id || index}
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+                >
+                  <div className="flex items-center gap-4">
+
+                    {food.image && (
+                      <img
+                        src={food.image}
+                        alt={food.foodName || food.name}
+                        className="h-20 w-20 rounded-xl object-cover"
+                      />
+                    )}
+
+                    <div className="flex-1">
+                      <h3 className="font-bold text-white">
+                        {food.foodName || food.name}
+                      </h3>
+
+                      <p className="mt-1 text-sm text-gray-400">
+                        {food.foodType || "Food type unknown"}
+                        {" | Qty: "}{food.quantity}
+                      </p>
+
+                      <p className="mt-1 font-bold text-red-400">
+                        ₹{(Number(food.price) * food.quantity).toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {allergy.hasWarning && (
+                    <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+                      Allergy Alert: Possible match —
+                      {" "}{allergy.matches.join(", ")}
+                    </div>
+                  )}
+
+                  {allergy.needsReview && (
+                    <div className="mt-3 rounded-xl bg-yellow-500/10 p-3 text-xs text-yellow-300">
+                      Allergen information is incomplete or unverified.
+                      Confirm ingredients and cross-contact risks with the hotel.
+                    </div>
+                  )}
+
+                  {!profile.allergies?.trim() && (
+                    <p className="mt-3 text-xs text-yellow-300">
+                      No allergies recorded in your profile.
+                    </p>
+                  )}
+
+                  <p className={`mt-3 text-sm ${
+                    dietary === "Mismatch"
+                      ? "text-red-400"
+                      : "text-gray-300"
+                  }`}>
+                    Dietary Check: {dietary}
+                  </p>
+                </div>
+              );
+            })
+          )}
+
+          <p className="text-xs text-gray-400">
+            Demo allergy checks are not a guarantee of food safety.
           </p>
-
-          <p className="mt-1 text-xs text-gray-500">Your personalized dietary checks will appear here.</p>
 
         </div>
 
@@ -67,19 +150,19 @@ function DietaryCheck() {
             </p>
 
             <h3 className="mt-1 text-3xl font-black">
-              $0.00
+              ₹{Number(totalPrice).toFixed(2)}
             </h3>
           </div>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
 
-            <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-xs font-bold text-gray-300 transition hover:border-red-400/40 hover:bg-red-500/10 hover:text-white">
+            <button type="button" onClick={clearCart} disabled={!cartItems.length} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-xs font-bold text-gray-300 transition hover:border-red-400/40 hover:bg-red-500/10 hover:text-white">
               <Trash2 size={14} />
               Clear
             </button>
 
-            <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e72e3c] to-[#b7192a] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/40 transition duration-300 hover:-translate-y-0.5 hover:shadow-red-700/30">
-              Proceed to Pay
+            <button type="button" onClick={() => navigate("/cart")} disabled={!cartItems.length} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e72e3c] to-[#b7192a] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/40 transition duration-300 hover:-translate-y-0.5 hover:shadow-red-700/30">
+              Proceed to Checkout
               <ArrowRight size={15} />
             </button>
 

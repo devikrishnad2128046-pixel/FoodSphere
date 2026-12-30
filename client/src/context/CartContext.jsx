@@ -88,6 +88,69 @@ export function CartProvider({ children }) {
     );
   };
 
+
+  // UPDATE FOOD ADD-ONS
+  const updateAddons = (id, addons) => {
+    setCartItems((previousItems) => {
+      const item = previousItems.find(
+        (food) => getFoodId(food) === id
+      );
+
+      if (!item || item.isRescue || item.baseFoodId == null) {
+        return previousItems;
+      }
+
+      const updatedAddons = addons.filter(
+        (addon) => Number(addon.quantity) > 0
+      );
+
+      const basePrice = Number(item.basePrice);
+
+      if (!Number.isFinite(basePrice)) {
+        return previousItems;
+      }
+
+      const addonTotal = updatedAddons.reduce(
+        (sum, addon) =>
+          sum + Number(addon.price) * Number(addon.quantity),
+        0
+      );
+
+      const newId = updatedAddons.length
+        ? `${item.baseFoodId}-${updatedAddons.map(
+            (addon) => `${addon.id}x${addon.quantity}`
+          ).sort().join("-")}`
+        : item.baseFoodId;
+
+      const existing = previousItems.find(
+        (food) => getFoodId(food) === newId &&
+          getFoodId(food) !== id
+      );
+
+      const updated = {
+        ...item,
+        id: newId,
+        addons: updatedAddons,
+        price: basePrice + addonTotal,
+        quantity: Number(item.quantity) +
+          Number(existing?.quantity || 0),
+      };
+
+      if (item.availableQuantity != null &&
+          updated.quantity > Number(item.availableQuantity)) {
+        return previousItems;
+      }
+
+      return previousItems
+        .filter((food) =>
+          !existing || getFoodId(food) !== newId
+        )
+        .map((food) =>
+          getFoodId(food) === id ? updated : food
+        );
+    });
+  };
+
   // CLEAR CART
   const clearCart = () => {
     setCartItems([]);
@@ -113,6 +176,7 @@ export function CartProvider({ children }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        updateAddons,
         clearCart,
         totalItems,
         totalPrice,

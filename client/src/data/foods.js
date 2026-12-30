@@ -181,9 +181,71 @@ const foods = [
   },
 ];
 
+// FRONTEND HOTEL MENU CONFIGURATION
+const subCategoryByCategory = {
+  Lunch: "Rice & Bowls",
+  Dinner: "Curries & Grills",
+  Breakfast: "Morning Favourites",
+  Pizza: "Handcrafted Pizzas",
+  Burger: "Signature Burgers",
+  "Healthy Meals": "Wholesome Bowls",
+  Bakery: "Bakes & Desserts",
+  Snacks: "Quick Bites",
+};
+
+const addonsByFood = {
+  "Veg Biryani": [
+    { id: "raita", name: "Extra raita", price: 25 },
+    { id: "paneer", name: "Add paneer pieces", price: 45 },
+    { id: "pickle", name: "Kerala pickle", price: 15 },
+  ],
+  "Paneer Butter Masala": [
+    { id: "naan", name: "Butter naan", price: 35 },
+    { id: "rice", name: "Steamed basmati rice", price: 45 },
+    { id: "salad", name: "Fresh garden salad", price: 30 },
+  ],
+  "Masala Dosa": [
+    { id: "vada", name: "Add one medu vada", price: 30 },
+    { id: "ghee", name: "Ghee roast finish", price: 20 },
+    { id: "coffee", name: "Filter coffee", price: 35 },
+  ],
+  "Chicken Biryani": [
+    { id: "egg", name: "Boiled egg", price: 20 },
+    { id: "chicken-piece", name: "Extra chicken piece", price: 80 },
+    { id: "raita", name: "Extra raita", price: 25 },
+  ],
+  "Chicken Burger": [
+    { id: "cheese", name: "Cheese slice", price: 30 },
+    { id: "fries", name: "Crispy fries", price: 60 },
+    { id: "sauce", name: "Signature sauce", price: 20 },
+  ],
+  "Chicken Pizza": [
+    { id: "extra-cheese", name: "Extra cheese", price: 55 },
+    { id: "jalapeno", name: "Jalapeño topping", price: 25 },
+    { id: "dip", name: "Garlic dip", price: 20 },
+  ],
+};
+
+// SAMPLE ALLERGEN DATA - DEMO ONLY
+const demoAllergens = {
+  "Chicken Burger": ["Wheat", "Egg"],
+  "Chicken Shawarma": ["Wheat", "Egg"],
+  "Chicken Noodles": ["Wheat", "Soy"],
+  "Fish Curry Meals": ["Fish"],
+  "Chicken Sandwich": ["Wheat", "Egg"],
+  "Chicken Pizza": ["Milk", "Wheat"],
+};
+
 export default foods.map((food) => ({
   ...food,
   name: food.foodName,
+  subCategory: subCategoryByCategory[food.category] || food.category,
+  addons: addonsByFood[food.foodName] || [
+    { id: "salad", name: "Fresh garden salad", price: 30 },
+    { id: "drink", name: "Chilled beverage", price: 40 },
+  ],
+  allergens: demoAllergens[food.foodName] || null,
+  allergenVerified: false,
   quantity: 20,
   isAvailable: true,
 }));

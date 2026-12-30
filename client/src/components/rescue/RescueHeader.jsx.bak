@@ -1,0 +1,6 @@
+import { Link } from "react-router-dom";
+import { Leaf, ShoppingCart } from "lucide-react";
+
+export default function RescueHeader({ eyebrow = "FOOD RESCUE" }) {
+  return <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#351118] via-[#171116] to-[#100D10] px-6 py-20 md:px-12"><div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-red-600/20 blur-[110px]" /><div className="relative mx-auto max-w-7xl"><div className="flex flex-wrap items-center justify-between gap-5"><div><p className="flex items-center gap-2 text-sm font-bold tracking-[4px] text-red-300"><Leaf size={16} />{eyebrow}</p><h1 className="mt-4 text-4xl font-black md:text-6xl">Good food deserves <span className="text-red-400">a second chance.</span></h1><p className="mt-5 max-w-2xl text-base leading-8 text-gray-300">Discover safe, freshly prepared surplus meals from trusted hotels at rescue prices before the day ends.</p></div><Link to="/cart" className="inline-flex items-center gap-2 rounded-xl border border-red-400/40 bg-red-500/10 px-5 py-4 font-bold text-red-100 transition hover:bg-red-500/20"><ShoppingCart size={19} />Open cart</Link></div></div></section>;
+}

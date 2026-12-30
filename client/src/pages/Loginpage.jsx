@@ -16,7 +16,7 @@ function LoginPage() {
 
   const validateForm = () => {
     const newErrors = {};
-    const emailPattern = /^[^\s@]+\.[^\s@]+$/;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!email.trim()) {
       newErrors.email = "Email address is required";
