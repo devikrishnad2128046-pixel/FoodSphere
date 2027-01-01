@@ -1,0 +1,13 @@
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { AdminPageHeader, AdminPanel, AdminSearch, AdminSelect, StatusPill } from "../../../components/AdminComponents/AdminPrimitives";
+import { adminMenuItems, adminStatusTone } from "../../../data/adminMockData";
+
+export default function AdminMenu() {
+  const [query, setQuery] = useState(""); const [items, setItems] = useState(adminMenuItems);
+  const filtered = items.filter(([name, category, hotel]) => `${name} ${category} ${hotel}`.toLowerCase().includes(query.toLowerCase()));
+  return <AdminScreen><AdminPageHeader eyebrow="CATALOGUE CONTROL" title="Menu catalogue" description="Review the platform catalogue and control menu availability across partners." actions={<button type="button" className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold"><Plus size={17} />Add menu item</button>} /><AdminPanel className="mt-8 overflow-hidden"><div className="flex flex-wrap gap-3 border-b border-white/10 p-4"><AdminSearch value={query} onChange={setQuery} placeholder="Search menu item, category, or hotel" /><AdminSelect value="All categories" onChange={() => {}} options={["All categories", "Lunch", "Dinner", "Bakery", "Pizza"]} /></div><AdminTable headers={["Menu item", "Category", "Partner hotel", "Price", "Availability", "Actions"]}>{filtered.map(([name, category, hotel, price, availability]) => <tr key={name} className="border-t border-white/5 hover:bg-white/[0.02]"><td className="px-5 py-4 font-bold">{name}</td><td className="px-5 py-4 text-gray-400">{category}</td><td className="px-5 py-4 text-gray-400">{hotel}</td><td className="px-5 py-4 font-semibold">{price}</td><td className="px-5 py-4"><StatusPill tone={adminStatusTone(availability)}>{availability}</StatusPill></td><td className="px-5 py-4"><button type="button" onClick={() => setItems((previous) => previous.map((item) => item[0] === name ? [...item.slice(0, 4), item[4] === "Available" ? "Paused" : "Available"] : item))} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-gray-300">{availability === "Available" ? "Pause" : "Enable"}</button></td></tr>)}</AdminTable></AdminPanel></AdminScreen>;
+}
+
+function AdminTable({ headers, children }) { return <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-white/[0.02] text-[11px] uppercase tracking-wider text-gray-600"><tr>{headers.map((header) => <th key={header} className="px-5 py-3 font-semibold">{header}</th>)}</tr></thead><tbody>{children}</tbody></table></div>; }
+function AdminScreen({ children }) { return <div className="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-10">{children}</div>; }

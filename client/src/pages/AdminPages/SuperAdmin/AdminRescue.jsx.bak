@@ -1,0 +1,14 @@
+import { useState } from "react";
+import { CheckCircle2, Leaf, Pause, Play, Plus, Utensils, WalletCards } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AdminPageHeader, AdminPanel, MiniStat, StatusPill } from "../../../components/AdminComponents/AdminPrimitives";
+import { adminStatusTone } from "../../../data/adminMockData";
+
+const listings = [["End-of-Day Veg Biryani", "The Green Table Hotel", "12 portions", "₹110", "Live Sale"], ["Chef's Chicken Biryani Box", "Harbour View Residency", "8 portions", "₹160", "Upcoming"], ["Garden Paneer Rescue Bowl", "The Green Table Hotel", "5 portions", "₹140", "Ending Soon"], ["Eggless Pastry Breakfast Box", "Cocoa Bean Bakery", "Sold out", "₹100", "Sold Out"]];
+
+export default function AdminRescue() {
+  const [paused, setPaused] = useState([]);
+  return <AdminScreen><AdminPageHeader eyebrow="FOOD RESCUE OPERATIONS" title="Rescue marketplace" description="Monitor surplus listings, sale windows, and meals rescued across the network." actions={<Link to="/vendor/add-surplus-food" className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold"><Plus size={17} />Create listing</Link>} /><div className="mt-8 grid gap-4 sm:grid-cols-4"><MiniStat label="Live listings" value="18" detail="+4 today" icon={Leaf} tone="green" /><MiniStat label="Meals available" value="284" detail="Across 12 hotels" icon={Utensils} /><MiniStat label="Meals rescued" value="2,460" detail="This month" icon={CheckCircle2} tone="violet" /><MiniStat label="Rescue revenue" value="₹1.84L" detail="+18.2%" icon={WalletCards} tone="amber" /></div><div className="mt-6 grid gap-4 md:grid-cols-2">{listings.map(([name, hotel, portions, price, status], index) => <AdminPanel key={name} className="p-5"><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wider text-red-300">{hotel}</p><h3 className="mt-2 text-lg font-bold">{name}</h3></div><StatusPill tone={adminStatusTone(status)}>{paused.includes(index) ? "Paused" : status}</StatusPill></div><div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-sm"><span className="text-gray-400">{portions} · <strong className="text-white">{price}</strong></span><button type="button" onClick={() => setPaused((previous) => previous.includes(index) ? previous.filter((item) => item !== index) : [...previous, index])} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-gray-300">{paused.includes(index) ? <Play size={14} /> : <Pause size={14} />}{paused.includes(index) ? "Resume" : "Pause"}</button></div></AdminPanel>)}</div></AdminScreen>;
+}
+
+function AdminScreen({ children }) { return <div className="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-10">{children}</div>; }

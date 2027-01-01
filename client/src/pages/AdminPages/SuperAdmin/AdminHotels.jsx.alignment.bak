@@ -1,0 +1,1217 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
+
+import {
+  CheckCircle2,
+  Plus,
+  ShieldCheck,
+  Star,
+  Utensils,
+  Building2,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  ImagePlus,
+  ArrowLeft,
+  X,
+  Save
+} from "lucide-react";
+
+import {
+  AdminPageHeader,
+  AdminSearch,
+  AdminSelect,
+  MiniStat,
+  StatusPill
+} from "../../../components/AdminComponents/AdminPrimitives";
+
+import {
+  adminHotels,
+  adminStatusTone
+} from "../../../data/adminMockData";
+
+const STORAGE_KEY = "foodsphereAdminHotels";
+
+const emptyForm = {
+  name: "",
+  owner: "",
+  email: "",
+  phone: "",
+  hotelType: "",
+  location: "",
+  district: "",
+  pincode: "",
+  fssai: "",
+  description: "",
+  image: ""
+};
+
+const districts = [
+  "Thiruvananthapuram",
+  "Kollam",
+  "Pathanamthitta",
+  "Alappuzha",
+  "Kottayam",
+  "Idukki",
+  "Ernakulam",
+  "Thrissur",
+  "Palakkad",
+  "Malappuram",
+  "Kozhikode",
+  "Wayanad",
+  "Kannur",
+  "Kasaragod"
+];
+
+function loadHotels() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "null"
+    );
+
+    if (Array.isArray(saved)) return saved;
+  } catch {
+    // Fall back to demo data.
+  }
+
+  return adminHotels.map((hotel, index) => ({
+    ...hotel,
+    id: `hotel-${index}`
+  }));
+}
+
+export default function AdminHotels() {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("All statuses");
+  const [rows, setRows] = useState(loadHotels);
+  const [showForm, setShowForm] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState(null);
+  const [newOnly, setNewOnly] = useState(false);
+  const partner = rows.find(hotel => hotel.id === selectedHotel);
+
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  const filtered = rows.filter(hotel =>
+    (!newOnly || Boolean(hotel.createdAt)) &&
+    `${hotel.name} ${hotel.owner} ${hotel.location}`
+      .toLowerCase()
+      .includes(query.toLowerCase()) &&
+    (status === "All statuses" || hotel.status === status)
+  );
+
+  const activeCount = rows.filter(
+    hotel => hotel.status === "Active"
+  ).length;
+
+  const pendingCount = rows.filter(
+    hotel => hotel.status === "Pending"
+  ).length;
+
+  function saveHotels(updated) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(updated)
+      );
+
+      setRows(updated);
+      return true;
+    } catch {
+      setError("Unable to save. Browser storage may be full.");
+      return false;
+    }
+  }
+
+  function openForm() {
+    setForm({ ...emptyForm });
+    setError("");
+    setMessage("");
+    setShowForm(true);
+  }
+
+  function updateForm(e) {
+    const { name, value } = e.target;
+
+    setForm(previous => ({
+      ...previous,
+      [name]: value
+    }));
+  }
+
+  function uploadImage(e) {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    setError("");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Select a JPG, PNG or WEBP image.");
+      return;
+    }
+
+    if (file.size > 1024 * 1024) {
+      setError("Image must be smaller than 1 MB.");
+      return;
+    }
+
+    setUploading(true);
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setForm(previous => ({
+        ...previous,
+        image: String(reader.result)
+      }));
+
+      setUploading(false);
+    };
+
+    reader.onerror = () => {
+      setError("Unable to read image.");
+      setUploading(false);
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  function addPartner(e) {
+    e.preventDefault();
+    setError("");
+
+    if (uploading) return;
+
+    if (
+      !form.name.trim() ||
+      !form.owner.trim() ||
+      !form.location.trim() ||
+      !form.hotelType ||
+      !form.district
+    ) {
+      setError("Please complete all required fields.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError("Enter a valid email address.");
+      return;
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(form.phone.trim())) {
+      setError("Enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    if (!/^[1-9][0-9]{5}$/.test(form.pincode.trim())) {
+      setError("Enter a valid 6-digit pincode.");
+      return;
+    }
+
+    if (!/^[0-9]{14}$/.test(form.fssai.trim())) {
+      setError("Enter a 14-digit FSSAI number.");
+      return;
+    }
+
+    if (rows.some(hotel =>
+      hotel.fssai === form.fssai.trim()
+    )) {
+      setError("This FSSAI number already exists.");
+      return;
+    }
+
+    const newHotel = {
+      ...form,
+      id: crypto.randomUUID(),
+      name: form.name.trim(),
+      owner: form.owner.trim(),
+      fssai: form.fssai.trim(),
+      location: `${form.location.trim()}, ${form.district}, Kerala - ${form.pincode}`,
+      listings: 0,
+      orders: 0,
+      rating: null,
+      status: "Pending",
+      licenceVerified: false,
+      createdAt: new Date().toISOString()
+    };
+
+    if (!saveHotels([newHotel, ...rows])) return;
+
+    setShowForm(false);
+    setForm({ ...emptyForm });
+    setStatus("All statuses");
+    setNewOnly(false);
+    setQuery("");
+    setMessage("New partner added successfully!");
+  }
+
+  function changeStatus(id) {
+    setError("");
+
+    const updated = rows.map(hotel =>
+      hotel.id === id
+        ? {
+            ...hotel,
+            status:
+              hotel.status === "Active"
+                ? "Suspended"
+                : "Active"
+          }
+        : hotel
+    );
+
+    if (saveHotels(updated)) {
+      setMessage("Partner status updated successfully!");
+    }
+  }
+
+  const inputStyle =
+    "mt-2 w-full rounded-xl border border-white/10 bg-[#100d10] px-4 py-3 text-sm text-white outline-none transition focus:border-red-500/60";
+
+  return (
+    <div className="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-10">
+
+      <AdminPageHeader
+        eyebrow="PARTNER NETWORK"
+        title="Hotels & partners"
+        description="Review, approve, and monitor hotel partners operating on FoodSphere."
+        actions={
+          <button
+            type="button"
+            onClick={openForm}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-700 to-red-500 px-5 py-3 text-sm font-bold text-white transition hover:scale-105"
+          >
+            <Plus size={18} />
+            Add partner
+          </button>
+        }
+      />
+
+      {/* STATISTICS */}
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+
+        <MiniStat
+          label="Total partners"
+          value={String(rows.length)}
+          detail="Registered demo partners"
+          icon={Utensils}
+        />
+
+        <MiniStat
+          label="Active hotels"
+          value={String(activeCount)}
+          detail={`${rows.length ? Math.round(activeCount / rows.length * 100) : 0}% active`}
+          icon={CheckCircle2}
+          tone="green"
+        />
+
+        <MiniStat
+          label="Pending review"
+          value={String(pendingCount)}
+          detail="Needs attention"
+          icon={ShieldCheck}
+          tone="amber"
+        />
+
+      </div>
+
+      {message && (
+        <div className="mt-5 flex items-center gap-3 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-400">
+          <CheckCircle2 size={20} />
+          {message}
+
+          <button
+            type="button"
+            aria-label="Dismiss message"
+            onClick={() => setMessage("")}
+            className="ml-auto"
+          >
+            <X size={18} />
+          </button>
+        </div>
+      )}
+
+      {!showForm && error && (
+        <p role="alert" className="mt-4 text-red-400">
+          {error}
+        </p>
+      )}
+
+      {/* PARTNER TABLE */}
+
+      
+<section className="mt-8">
+
+  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+      <h2 className="text-2xl font-black">Registered Partners</h2>
+      <p className="mt-2 text-sm text-gray-400">
+        Browse and manage your hotel network.
+      </p>
+    </div>
+
+    <span className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-300">
+      {filtered.length} Partners
+    </span>
+
+  </div>
+
+  <div className="mb-6 rounded-2xl border border-white/10 bg-[#191419] p-4">
+
+    <div className="flex flex-wrap gap-2">
+
+      {["All Partners", "Newly Added", "Active", "Pending", "Suspended"].map(tab => {
+
+        const selected = tab === "Newly Added"
+          ? newOnly
+          : !newOnly && status === (tab === "All Partners" ? "All statuses" : tab);
+
+        return (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => {
+              setNewOnly(tab === "Newly Added");
+              setStatus(
+                ["All Partners", "Newly Added"].includes(tab)
+                  ? "All statuses"
+                  : tab
+              );
+            }}
+            className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+              selected
+                ? "border-red-500/40 bg-red-500/15 text-red-300"
+                : "border-white/10 text-gray-400 hover:text-white"
+            }`}
+          >
+            {tab}
+          </button>
+        );
+      })}
+
+    </div>
+
+    <div className="mt-4">
+      <AdminSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Search registered partners..."
+      />
+    </div>
+
+  </div>
+
+  <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+
+    {filtered.map((hotel, index) => (
+
+      <motion.article
+        key={hotel.id}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: Math.min(index * 0.06, 0.3) }}
+        whileHover={{ y: -5 }}
+        className="overflow-hidden rounded-3xl border border-white/10 bg-[#191419] shadow-xl transition hover:border-red-500/30"
+      >
+
+        <button
+          type="button"
+          aria-label={`View details of ${hotel.name}`}
+          onClick={() => setSelectedHotel(hotel.id)}
+          className="relative block h-52 w-full overflow-hidden text-left"
+        >
+
+          {hotel.image ? (
+
+            <img
+              src={hotel.image}
+              alt={hotel.name}
+              className="h-full w-full object-cover"
+            />
+
+          ) : (
+
+            <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#451522] via-[#25151e] to-[#100d10]">
+              <Building2 size={65} className="text-red-400/60" />
+            </div>
+
+          )}
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+
+          <div className="absolute right-4 top-4">
+            <StatusPill tone={adminStatusTone(hotel.status)}>
+              {hotel.status}
+            </StatusPill>
+          </div>
+
+          <div className="absolute bottom-4 left-4 text-sm font-bold text-white">
+            {hotel.hotelType || "Hotel Partner"}
+          </div>
+
+        </button>
+
+        <div className="p-6">
+
+          <button
+            type="button"
+            onClick={() => setSelectedHotel(hotel.id)}
+            className="text-left text-xl font-black text-white hover:text-red-400"
+          >
+            {hotel.name}
+          </button>
+
+          <p className="mt-3 flex items-start gap-2 text-sm text-gray-400">
+            <MapPin size={16} className="shrink-0 text-red-400" />
+            {hotel.location}
+          </p>
+
+          <div className="mt-5 space-y-3 border-t border-white/10 pt-5">
+
+            <p className="flex items-center gap-3 text-sm text-gray-300">
+              <User size={17} className="text-red-400" />
+              {hotel.owner}
+            </p>
+
+            <p className="flex items-center gap-3 text-sm text-gray-300">
+              <Phone size={17} className="text-red-400" />
+              {hotel.phone || "Not available"}
+            </p>
+
+          </div>
+
+          <div className="my-6 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/5 bg-[#100d10] py-4 text-center">
+
+            {[
+              ["Listings", hotel.listings],
+              ["Orders", hotel.orders],
+              ["Rating", hotel.rating ?? "New"]
+            ].map(([label, value]) => (
+              <div key={label}>
+                <p className="text-xs text-gray-500">{label}</p>
+                <p className="mt-2 text-lg font-bold">{value}</p>
+              </div>
+            ))}
+
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+
+            <button
+              type="button"
+              onClick={() => setSelectedHotel(hotel.id)}
+              className="flex-1 rounded-xl bg-gradient-to-r from-red-700 to-red-500 px-4 py-3 text-sm font-bold text-white"
+            >
+              View Full Details
+            </button>
+
+            <button
+              type="button"
+              onClick={() => changeStatus(hotel.id)}
+              className="rounded-xl border border-white/10 px-4 py-3 text-xs font-bold text-gray-300 hover:border-red-500/40"
+            >
+              {hotel.status === "Active"
+                ? "Suspend"
+                : hotel.status === "Suspended"
+                  ? "Reactivate"
+                  : "Approve"}
+            </button>
+
+          </div>
+
+        </div>
+
+      </motion.article>
+
+    ))}
+
+  </div>
+
+  {filtered.length === 0 && (
+    <div className="rounded-3xl border border-white/10 py-16 text-center">
+      <Building2 size={45} className="mx-auto text-red-400" />
+      <p className="mt-4 text-gray-400">No partners found.</p>
+    </div>
+  )}
+
+</section>
+
+
+      
+{/* FULL SCREEN PARTNER DETAILS */}
+
+{partner && createPortal(
+
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    role="dialog"
+    aria-modal="true"
+    aria-label="Partner details"
+    onKeyDown={e => {
+      if (e.key === "Escape") setSelectedHotel(null);
+    }}
+    className="fixed inset-0 z-[9999] overflow-y-auto bg-[#100d10] text-white"
+  >
+
+    <div className="mx-auto max-w-[1400px] px-6 py-8 md:px-12">
+
+      <div className="mb-7 flex items-center justify-between">
+
+        <button
+          type="button"
+          autoFocus
+          onClick={() => setSelectedHotel(null)}
+          className="flex items-center gap-3 rounded-xl border border-white/10 px-5 py-3 text-sm"
+        >
+          <ArrowLeft size={18} />
+          Back to Partners
+        </button>
+
+        <button
+          type="button"
+          aria-label="Close partner details"
+          onClick={() => setSelectedHotel(null)}
+          className="rounded-xl bg-red-500/10 p-3 text-red-400"
+        >
+          <X size={24} />
+        </button>
+
+      </div>
+
+      <div className="relative isolate overflow-hidden rounded-3xl border border-red-500/20 bg-gradient-to-br from-[#40131f] to-[#191419] p-8 md:p-12">
+
+        {partner.image && (
+          <img
+            src={partner.image}
+            alt=""
+            className="absolute inset-0 -z-10 h-full w-full object-cover opacity-15"
+          />
+        )}
+
+        <p className="text-xs font-bold tracking-[3px] text-red-400">
+          REGISTERED PARTNER PROFILE
+        </p>
+
+        <div className="mt-7 flex flex-col gap-6 sm:flex-row sm:items-center">
+
+          {partner.image ? (
+            <img
+              src={partner.image}
+              alt={partner.name}
+              className="h-36 w-36 rounded-3xl object-cover shadow-2xl"
+            />
+          ) : (
+            <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-red-500/15 text-red-400">
+              <Building2 size={60} />
+            </div>
+          )}
+
+          <div className="min-w-0">
+
+            <h1 className="break-words text-3xl font-black md:text-5xl">
+              {partner.name}
+            </h1>
+
+            <p className="mt-3 text-gray-300">
+              {partner.hotelType || "Hotel Partner"}
+            </p>
+
+            <p className="mt-3 text-sm text-gray-400">
+              {partner.location}
+            </p>
+
+            <div className="mt-4">
+              <StatusPill tone={adminStatusTone(partner.status)}>
+                {partner.status}
+              </StatusPill>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div className="mt-7 grid gap-5 sm:grid-cols-3">
+
+        {[
+          ["Food Listings", partner.listings, Utensils],
+          ["Total Orders", partner.orders, Building2],
+          ["Rating", partner.rating ?? "New", Star]
+        ].map(([label, value, Icon]) => (
+
+          <motion.div
+            key={label}
+            whileHover={{ y: -5 }}
+            className="rounded-2xl border border-white/10 bg-[#21151d] p-6"
+          >
+            <Icon size={27} className="mb-4 text-red-400" />
+            <p className="text-sm text-gray-400">{label}</p>
+            <h2 className="mt-3 text-3xl font-black">{value}</h2>
+          </motion.div>
+
+        ))}
+
+      </div>
+
+      <div className="mt-7 grid items-start gap-6 lg:grid-cols-2">
+
+        {[
+          {
+            title: "Owner Information",
+            fields: [
+              ["Owner Name", partner.owner, User],
+              ["Email Address", partner.email, Mail],
+              ["Phone Number", partner.phone, Phone]
+            ]
+          },
+          {
+            title: "Hotel Information",
+            fields: [
+              ["Hotel Name", partner.name, Building2],
+              ["Hotel Type", partner.hotelType, Utensils],
+              ["Complete Address", partner.location, MapPin],
+              ["District", partner.district, MapPin],
+              ["Pincode", partner.pincode, MapPin]
+            ]
+          },
+          {
+            title: "Licence & Registration",
+            fields: [
+              ["FSSAI Number", partner.fssai, ShieldCheck],
+              ["Licence Verification", "Not verified", ShieldCheck],
+              ["Registered Date", partner.createdAt
+                ? new Date(partner.createdAt).toLocaleDateString("en-IN")
+                : null, CheckCircle2],
+              ["Current Status", partner.status, ShieldCheck]
+            ]
+          }
+        ].map(section => (
+
+          <section
+            key={section.title}
+            className="rounded-3xl border border-white/10 bg-[#191419] p-6 md:p-8"
+          >
+
+            <h2 className="mb-6 text-xl font-bold">
+              {section.title}
+            </h2>
+
+            <div className="space-y-4">
+
+              {section.fields.map(([label, value, Icon]) => (
+
+                <div
+                  key={label}
+                  className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.025] p-4"
+                >
+
+                  <div className="shrink-0 rounded-xl bg-red-500/10 p-3 text-red-400">
+                    <Icon size={20} />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-400">{label}</p>
+                    <p className="mt-2 break-words font-semibold">
+                      {value || "Not available"}
+                    </p>
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          </section>
+
+        ))}
+
+        <section className="rounded-3xl border border-white/10 bg-[#191419] p-8">
+
+          <h2 className="text-xl font-bold">About Hotel</h2>
+
+          <p className="mt-5 whitespace-pre-wrap break-words leading-relaxed text-gray-400">
+            {partner.description || "No description available."}
+          </p>
+
+        </section>
+
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-7">
+
+        <p className="text-sm text-gray-500">
+          FoodSphere · Registered Partners · Demo Data
+        </p>
+
+        <button
+          type="button"
+          onClick={() => setSelectedHotel(null)}
+          className="rounded-xl bg-gradient-to-r from-red-700 to-red-500 px-8 py-4 font-bold text-white"
+        >
+          Back to Partners
+        </button>
+
+      </div>
+
+    </div>
+
+  </motion.div>,
+
+  document.body
+)}
+
+{/* FULL SCREEN ADD PARTNER */}
+
+      {showForm && createPortal(
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add new partner"
+          onKeyDown={e => {
+            if (e.key === "Escape" && !uploading) {
+              setShowForm(false);
+            }
+          }}
+          className="fixed inset-0 z-[9999] overflow-y-auto bg-[#100d10] text-white"
+        >
+
+          <div className="pointer-events-none fixed -right-32 -top-32 h-[500px] w-[500px] rounded-full bg-red-900/20 blur-[140px]" />
+
+          <div className="relative mx-auto max-w-[1500px] px-5 py-8 md:px-12">
+
+            {/* TOP NAVIGATION */}
+
+            <div className="mb-7 flex items-center justify-between">
+
+              <button
+                type="button"
+                autoFocus
+                disabled={uploading}
+                onClick={() => setShowForm(false)}
+                className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-gray-300"
+              >
+                <ArrowLeft size={18} />
+                Back to Partners
+              </button>
+
+              <button
+                type="button"
+                aria-label="Close form"
+                disabled={uploading}
+                onClick={() => setShowForm(false)}
+                className="rounded-xl bg-red-500/10 p-3 text-red-400"
+              >
+                <X size={23} />
+              </button>
+
+            </div>
+
+            {/* HERO */}
+
+            <motion.section
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative overflow-hidden rounded-3xl border border-red-500/20 bg-gradient-to-br from-[#40131f] via-[#21151d] to-[#151015] p-8 md:p-12"
+            >
+
+              <div className="mb-5 inline-flex rounded-2xl bg-red-500/15 p-4 text-red-400">
+                <Building2 size={35} />
+              </div>
+
+              <p className="text-xs font-bold tracking-[3px] text-red-400">
+                PARTNER NETWORK
+              </p>
+
+              <h1 className="mt-3 text-3xl font-black md:text-5xl">
+                Add New Partner
+              </h1>
+
+              <p className="mt-3 text-gray-400">
+                Expand the FoodSphere hotel and restaurant network.
+              </p>
+
+            </motion.section>
+
+            <form onSubmit={addPartner}>
+
+              <div className="mt-7 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+
+                <div className="space-y-6">
+
+                  {/* HOTEL INFORMATION */}
+
+                  <motion.section
+                    initial={{ opacity: 0, y: 25 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="rounded-3xl border border-white/10 bg-[#191419] p-6 md:p-8"
+                  >
+
+                    <h2 className="flex items-center gap-3 text-xl font-bold">
+                      <Building2 className="text-red-400" />
+                      Hotel Information
+                    </h2>
+
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+
+                      <label className="text-sm text-gray-300">
+                        Hotel Name *
+
+                        <input
+                          required
+                          name="name"
+                          value={form.name}
+                          onChange={updateForm}
+                          placeholder="Enter hotel name"
+                          className={inputStyle}
+                        />
+                      </label>
+
+                      <label className="text-sm text-gray-300">
+                        Hotel Type *
+
+                        <select
+                          required
+                          name="hotelType"
+                          value={form.hotelType}
+                          onChange={updateForm}
+                          className={inputStyle}
+                        >
+                          <option value="">Select type</option>
+                          <option>Hotel</option>
+                          <option>Restaurant</option>
+                          <option>Bakery</option>
+                          <option>Cafe</option>
+                          <option>Resort</option>
+                          <option>Cloud Kitchen</option>
+                        </select>
+                      </label>
+
+                      <label className="text-sm text-gray-300 sm:col-span-2">
+                        Hotel Description
+
+                        <textarea
+                          name="description"
+                          value={form.description}
+                          onChange={updateForm}
+                          rows={3}
+                          placeholder="Describe your hotel..."
+                          className={inputStyle}
+                        />
+                      </label>
+
+                    </div>
+
+                  </motion.section>
+
+                  {/* OWNER DETAILS */}
+
+                  <section className="rounded-3xl border border-white/10 bg-[#191419] p-6 md:p-8">
+
+                    <h2 className="flex items-center gap-3 text-xl font-bold">
+                      <User className="text-red-400" />
+                      Owner Information
+                    </h2>
+
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+
+                      <label className="text-sm text-gray-300 sm:col-span-2">
+                        Owner Full Name *
+
+                        <input
+                          required
+                          name="owner"
+                          value={form.owner}
+                          onChange={updateForm}
+                          placeholder="Enter owner name"
+                          className={inputStyle}
+                        />
+                      </label>
+
+                      <label className="text-sm text-gray-300">
+                        Email Address *
+
+                        <input
+                          required
+                          type="email"
+                          name="email"
+                          value={form.email}
+                          onChange={updateForm}
+                          placeholder="hotel@example.com"
+                          className={inputStyle}
+                        />
+                      </label>
+
+                      <label className="text-sm text-gray-300">
+                        Phone Number *
+
+                        <input
+                          required
+                          type="tel"
+                          name="phone"
+                          maxLength={10}
+                          value={form.phone}
+                          onChange={updateForm}
+                          placeholder="10-digit mobile number"
+                          className={inputStyle}
+                        />
+                      </label>
+
+                    </div>
+
+                  </section>
+
+                  {/* LOCATION */}
+
+                  <section className="rounded-3xl border border-white/10 bg-[#191419] p-6 md:p-8">
+
+                    <h2 className="flex items-center gap-3 text-xl font-bold">
+                      <MapPin className="text-red-400" />
+                      Hotel Location
+                    </h2>
+
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+
+                      <label className="text-sm text-gray-300 sm:col-span-2">
+                        Complete Address *
+
+                        <textarea
+                          required
+                          name="location"
+                          value={form.location}
+                          onChange={updateForm}
+                          rows={3}
+                          placeholder="Building, street, town..."
+                          className={inputStyle}
+                        />
+                      </label>
+
+                      <label className="text-sm text-gray-300">
+                        District *
+
+                        <select
+                          required
+                          name="district"
+                          value={form.district}
+                          onChange={updateForm}
+                          className={inputStyle}
+                        >
+                          <option value="">Select district</option>
+
+                          {districts.map(district => (
+                            <option key={district}>
+                              {district}
+                            </option>
+                          ))}
+
+                        </select>
+                      </label>
+
+                      <label className="text-sm text-gray-300">
+                        Pincode *
+
+                        <input
+                          required
+                          inputMode="numeric"
+                          name="pincode"
+                          maxLength={6}
+                          value={form.pincode}
+                          onChange={updateForm}
+                          placeholder="680000"
+                          className={inputStyle}
+                        />
+                      </label>
+
+                    </div>
+
+                  </section>
+
+                </div>
+
+                {/* RIGHT SIDE */}
+
+                <div className="space-y-6">
+
+                  {/* HOTEL IMAGE */}
+
+                  <motion.section
+                    initial={{ opacity: 0, y: 25 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 }}
+                    className="rounded-3xl border border-white/10 bg-[#191419] p-6"
+                  >
+
+                    <h2 className="text-xl font-bold">
+                      Hotel Image
+                    </h2>
+
+                    <label className="mt-5 block cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed border-red-500/25 bg-[#100d10] transition hover:border-red-500/60">
+
+                      {form.image ? (
+
+                        <img
+                          src={form.image}
+                          alt="Hotel preview"
+                          className="h-64 w-full object-cover"
+                        />
+
+                      ) : (
+
+                        <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+
+                          <ImagePlus
+                            size={45}
+                            className="mb-4 text-red-400"
+                          />
+
+                          <p className="font-bold">
+                            Upload Hotel Image
+                          </p>
+
+                          <p className="mt-2 text-xs text-gray-500">
+                            JPG, PNG, WEBP · Maximum 1 MB
+                          </p>
+
+                        </div>
+
+                      )}
+
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={uploadImage}
+                        disabled={uploading}
+                        className="sr-only"
+                      />
+
+                    </label>
+
+                    {uploading && (
+                      <p className="mt-3 text-sm text-gray-400">
+                        Loading image...
+                      </p>
+                    )}
+
+                    {form.image && (
+                      <button
+                        type="button"
+                        onClick={() => setForm(previous => ({
+                          ...previous,
+                          image: ""
+                        }))}
+                        className="mt-4 w-full rounded-xl border border-red-500/20 py-3 text-sm text-red-400"
+                      >
+                        Remove Image
+                      </button>
+                    )}
+
+                  </motion.section>
+
+                  {/* LICENCE DETAILS */}
+
+                  <section className="rounded-3xl border border-white/10 bg-[#191419] p-6">
+
+                    <h2 className="flex items-center gap-3 text-xl font-bold">
+                      <ShieldCheck className="text-red-400" />
+                      Licence Details
+                    </h2>
+
+                    <label className="mt-5 block text-sm text-gray-300">
+                      FSSAI Number *
+
+                      <input
+                        required
+                        inputMode="numeric"
+                        name="fssai"
+                        maxLength={14}
+                        value={form.fssai}
+                        onChange={updateForm}
+                        placeholder="14-digit FSSAI number"
+                        className={inputStyle}
+                      />
+                    </label>
+
+                    <p className="mt-3 text-xs text-amber-400">
+                      Licence number requires independent verification.
+                    </p>
+
+                  </section>
+
+                  {/* STATUS */}
+
+                  <section className="rounded-3xl border border-red-500/20 bg-gradient-to-br from-[#351118] to-[#191419] p-6">
+
+                    <p className="text-sm text-gray-400">
+                      Registration Status
+                    </p>
+
+                    <h2 className="mt-3 text-2xl font-bold text-amber-400">
+                      Pending Review
+                    </h2>
+
+                    <p className="mt-3 text-sm text-gray-400">
+                      New partners will be added to the pending list for admin review.
+                    </p>
+
+                  </section>
+
+                </div>
+
+              </div>
+
+              {error && (
+                <div role="alert" className="mt-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+                  {error}
+                </div>
+              )}
+
+              {/* SAVE BUTTONS */}
+
+              <div className="mt-7 flex flex-wrap items-center justify-end gap-4 border-t border-white/10 py-7">
+
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => setShowForm(false)}
+                  className="rounded-xl border border-white/10 px-8 py-4 text-sm font-bold text-gray-300"
+                >
+                  Cancel
+                </button>
+
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="submit"
+                  disabled={uploading}
+                  className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-red-700 to-red-500 px-8 py-4 font-bold text-white shadow-xl shadow-red-950/30 disabled:opacity-50"
+                >
+                  <Save size={19} />
+                  Save Partner
+                </motion.button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </motion.div>,
+
+        document.body
+      )}
+
+    </div>
+  );
+}

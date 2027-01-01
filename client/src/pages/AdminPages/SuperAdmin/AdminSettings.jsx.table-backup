@@ -1,0 +1,467 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  UserRound,
+  LockKeyhole,
+  Bell,
+  Leaf,
+  Save,
+  Camera,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  ShieldCheck,
+} from "lucide-react";
+
+const STORAGE_KEY = "foodsphereAdminSettings";
+
+const defaults = {
+  name: "Admin Team",
+  email: "",
+  image: "",
+  notifications: true,
+  hotelNotifications: true,
+  emailNotifications: false,
+  rescueAlerts: true,
+  hideExpired: true,
+  lowStockAlerts: true,
+};
+
+function loadSettings() {
+  try {
+    return {
+      ...defaults,
+      ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+const inputStyle =
+  "w-full rounded-lg border border-white/10 bg-[#100d10] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-red-500/60";
+
+const neutralButton = {
+  background: "rgba(255,255,255,0.035)",
+  border: "1px solid rgba(255,255,255,0.09)",
+  boxShadow: "none",
+};
+
+function Panel({ icon: Icon, title, description, children }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+      className="rounded-2xl border border-white/[0.08] bg-[#191419] p-5"
+    >
+      <div className="mb-4 flex items-center gap-3 border-b border-white/[0.07] pb-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-500/15 bg-red-500/10 text-red-400">
+          <Icon size={19} />
+        </div>
+
+        <div>
+          <h3 className="text-base font-semibold text-white">
+            {title}
+          </h3>
+          <p className="mt-1 text-xs text-gray-400">
+            {description}
+          </p>
+        </div>
+      </div>
+
+      {children}
+    </motion.section>
+  );
+}
+
+function ToggleRow({ title, description, enabled, onClick }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] py-3 last:border-0">
+      <div>
+        <h4 className="text-sm font-medium text-gray-200">
+          {title}
+        </h4>
+        <p className="mt-1 text-xs leading-5 text-gray-400">
+          {description}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        role="switch"
+        aria-label={title}
+        aria-checked={enabled}
+        onClick={onClick}
+        style={{
+          background: enabled ? "#dc263c" : "#40343c",
+          border: "none",
+          boxShadow: "none",
+          padding: 0,
+        }}
+        className="relative h-5 w-10 shrink-0 rounded-full transition-all"
+      >
+        <motion.span
+          animate={{ x: enabled ? 22 : 3 }}
+          transition={{ duration: 0.2 }}
+          className="absolute left-0 top-[3px] h-3.5 w-3.5 rounded-full bg-white shadow"
+        />
+      </button>
+    </div>
+  );
+}
+
+export default function AdminSettings() {
+  const [settings, setSettings] = useState(loadSettings);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const [passwords, setPasswords] = useState({
+    current: "",
+    next: "",
+    confirm: "",
+  });
+
+  const update = (key, value) => {
+    setSettings((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
+    setMessage("");
+    setError("");
+  };
+
+  const toggle = (key) => {
+    update(key, !settings[key]);
+  };
+
+  const saveSettings = () => {
+    setMessage("");
+    setError("");
+
+    if (!settings.name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+
+    if (
+      settings.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)
+    ) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(settings)
+      );
+      setMessage("Profile and preferences saved on this browser.");
+    } catch {
+      setError("Unable to save settings.");
+    }
+  };
+
+  const uploadImage = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 1024 * 1024
+    ) {
+      setError("Choose a JPG, PNG or WEBP image under 1 MB.");
+      return;
+    }
+
+    setUploading(true);
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      update("image", reader.result);
+      setUploading(false);
+    };
+
+    reader.onerror = () => {
+      setError("Unable to read the selected image.");
+      setUploading(false);
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <main className="mx-auto max-w-[1400px] px-5 py-6 lg:px-8">
+
+      {/* PAGE HEADER */}
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
+
+        <div>
+          <p className="text-[10px] font-bold tracking-[2px] text-red-400">
+            WORKSPACE PREFERENCES
+          </p>
+
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
+            Settings
+          </h1>
+
+          <p className="mt-1 text-xs text-gray-400">
+            Manage your account and platform preferences.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={saveSettings}
+          className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#e72e3c] to-[#b7192a] px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-red-950/20 transition hover:brightness-110 disabled:opacity-50"
+        >
+          <Save size={15} />
+          Save Changes
+        </button>
+
+      </div>
+
+      {message && (
+        <div role="status" className="mb-4 flex items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/5 p-3 text-xs text-green-300">
+          <CheckCircle2 size={16} />
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-300">
+          {error}
+        </div>
+      )}
+
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+
+        {/* ADMIN PROFILE */}
+
+        <Panel
+          icon={UserRound}
+          title="Admin Profile"
+          description="Manage your personal information."
+        >
+          <div className="mb-5 flex items-center gap-3">
+
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-red-500/20 bg-red-500/10 text-lg font-bold text-red-300">
+              {settings.image ? (
+                <img
+                  src={settings.image}
+                  alt="Admin profile"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                settings.name.slice(0, 2).toUpperCase()
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">
+                {settings.name || "Admin"}
+              </p>
+              <p className="mt-1 flex items-center gap-1 text-xs text-gray-400">
+                <ShieldCheck size={13} />
+                Super Admin
+              </p>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-gray-300 transition hover:border-red-500/40">
+              <Camera size={14} />
+              {uploading ? "Uploading..." : "Change Photo"}
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={uploadImage}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+
+          </div>
+
+          <div className="space-y-3">
+
+            <label className="block">
+              <span className="mb-1.5 block text-xs text-gray-400">
+                Full Name
+              </span>
+
+              <input
+                value={settings.name}
+                onChange={(e) => update("name", e.target.value)}
+                className={inputStyle}
+                placeholder="Enter full name"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1.5 block text-xs text-gray-400">
+                Email Address
+              </span>
+
+              <input
+                type="email"
+                value={settings.email}
+                onChange={(e) => update("email", e.target.value)}
+                className={inputStyle}
+                placeholder="Enter email address"
+              />
+            </label>
+
+          </div>
+        </Panel>
+
+        {/* CHANGE PASSWORD */}
+
+        <Panel
+          icon={LockKeyhole}
+          title="Change Password"
+          description="Manage your account credentials."
+        >
+          <div className="space-y-3">
+
+            {[
+              ["current", "Current Password"],
+              ["next", "New Password"],
+              ["confirm", "Confirm Password"],
+            ].map(([key, label]) => (
+              <label key={key} className="block">
+
+                <span className="mb-1.5 block text-xs text-gray-400">
+                  {label}
+                </span>
+
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={passwords[key]}
+                    onChange={(e) =>
+                      setPasswords((previous) => ({
+                        ...previous,
+                        [key]: e.target.value,
+                      }))
+                    }
+                    autoComplete={key === "current" ? "current-password" : "new-password"}
+                    placeholder={label}
+                    disabled
+                    className={`${inputStyle} pr-10 disabled:opacity-60`}
+                  />
+
+                  <button
+                    type="button"
+                    aria-label="Toggle password visibility"
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      boxShadow: "none",
+                      padding: 0,
+                    }}
+                    className="absolute right-3 top-3 text-gray-500"
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+
+              </label>
+            ))}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <p className="text-[11px] text-gray-400">
+                Secure authentication required.
+              </p>
+
+              <button
+                type="button"
+                disabled
+                style={neutralButton}
+                className="rounded-lg px-3 py-2 text-xs font-medium text-red-300 opacity-50"
+              >
+                Update Password
+              </button>
+            </div>
+
+          </div>
+        </Panel>
+
+        {/* NOTIFICATIONS */}
+
+        <Panel
+          icon={Bell}
+          title="Notification Settings"
+          description="Choose your notification preferences."
+        >
+          <ToggleRow
+            title="Admin Notifications"
+            description="Platform activity updates."
+            enabled={settings.notifications}
+            onClick={() => toggle("notifications")}
+          />
+
+          <ToggleRow
+            title="Hotel Notifications"
+            description="New partner registration alerts."
+            enabled={settings.hotelNotifications}
+            onClick={() => toggle("hotelNotifications")}
+          />
+
+          <ToggleRow
+            title="Email Notifications"
+            description="Receive updates through email."
+            enabled={settings.emailNotifications}
+            onClick={() => toggle("emailNotifications")}
+          />
+
+          <p className="mt-3 text-[11px] text-gray-500">
+            Saved preferences only. Notification delivery is not connected.
+          </p>
+        </Panel>
+
+        {/* FOOD RESCUE SETTINGS */}
+
+        <Panel
+          icon={Leaf}
+          title="Food Rescue Settings"
+          description="Manage rescue marketplace preferences."
+        >
+          <ToggleRow
+            title="Rescue Sale Alerts"
+            description="Alerts before rescue sales end."
+            enabled={settings.rescueAlerts}
+            onClick={() => toggle("rescueAlerts")}
+          />
+
+          <ToggleRow
+            title="Hide Expired Listings"
+            description="Hide ended sales from the marketplace."
+            enabled={settings.hideExpired}
+            onClick={() => toggle("hideExpired")}
+          />
+
+          <ToggleRow
+            title="Low Stock Alerts"
+            description="Alerts when available portions are low."
+            enabled={settings.lowStockAlerts}
+            onClick={() => toggle("lowStockAlerts")}
+          />
+
+          <p className="mt-3 text-[11px] text-gray-500">
+            Saved preferences. Marketplace integration pending.
+          </p>
+        </Panel>
+
+      </div>
+
+    </main>
+  );
+}

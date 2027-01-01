@@ -1,4 +1,3 @@
-import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // EXISTING PAGES
@@ -41,6 +40,14 @@ import Navbar from "./components/Navbar";
 import { CartProvider } from "./context/CartContext";
 import { RescueProvider } from "./context/RescueContext";
 import { RescueCartProvider } from "./context/RescueCartContext";
+import SuperAdminLayout from "./components/AdminComponents/SuperAdminLayout";
+import SuperAdminDashboard from "./pages/AdminPages/SuperAdminDashboard";
+import AdminHotels from "./pages/AdminPages/SuperAdmin/AdminHotels";
+import AdminCustomers from "./pages/AdminPages/SuperAdmin/AdminCustomers";
+import AdminCustomerDetails from "./pages/AdminPages/SuperAdmin/AdminCustomerDetails";
+import AdminRescue from "./pages/AdminPages/SuperAdmin/AdminRescue";
+import AdminMenu from "./pages/AdminPages/SuperAdmin/AdminMenu";
+import AdminSettings from "./pages/AdminPages/SuperAdmin/AdminSettings";
 
 function GetStartedPage() {
   return (
@@ -114,6 +121,18 @@ function App() {
           {/* SHOPPING CART */}
           <Route path="/cart" element={<CartPage />} />
           <Route path="/order-confirmation/:id" element={<OrderConfirmation />} />
+
+          {/* SUPER ADMIN MODULE */}
+          <Route path="/admin" element={<SuperAdminLayout />}>
+            <Route index element={<SuperAdminDashboard />} />
+            <Route path="dashboard" element={<SuperAdminDashboard />} />
+            <Route path="hotels" element={<AdminHotels />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="customers/:customerId" element={<AdminCustomerDetails />} />
+            <Route path="rescue" element={<AdminRescue />} />
+            <Route path="menu" element={<AdminMenu />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
 
           {/* MY ORDERS */}
           <Route path="/my-orders" element={<MyOrders />} />

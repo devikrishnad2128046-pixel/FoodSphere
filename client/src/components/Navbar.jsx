@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import {
   ArrowUpRight,
@@ -15,6 +15,9 @@ import { useCart } from "../context/CartContext";
 const Navbar = ({ overlay = false }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { totalItems } = useCart();
+  const location = useLocation();
+
+  if (location.pathname.startsWith("/admin")) return null;
 
   const closeMenu = () => setMenuOpen(false);
 

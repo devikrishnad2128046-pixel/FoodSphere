@@ -1,0 +1,1213 @@
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
+
+import {
+  CheckCircle2,
+  Download,
+  ShoppingBag,
+  Clock,
+  Eye,
+  ArrowLeft,
+  X,
+  User,
+  Phone,
+  Mail,
+  MapPin,
+  CreditCard,
+  Package,
+  Utensils,
+  Truck
+} from "lucide-react";
+
+import {
+  AdminPageHeader,
+  AdminPanel,
+  AdminSearch,
+  AdminSelect,
+  MiniStat,
+  StatusPill
+} from "../../../components/AdminComponents/AdminPrimitives";
+
+import {
+  adminOrders,
+  adminStatusTone
+} from "../../../data/adminMockData";
+
+const ORDER_KEY = "foodsphereOrders";
+const RESCUE_KEY = "foodsphereRescueOrders";
+const DEMO_KEY = "foodsphereAdminDemoOrders";
+
+const regularFlow = [
+  "Pending",
+  "Confirmed",
+  "Preparing",
+  "Ready for Delivery",
+  "Out for Delivery",
+  "Delivered"
+];
+
+const rescueFlow = [
+  "Reserved",
+  "Confirmed",
+  "Ready for Pickup",
+  "Collected"
+];
+
+const money = value =>
+  `₹${Number(value || 0).toLocaleString("en-IN")}`;
+
+function readStorage(key, fallback = []) {
+  const value = JSON.parse(
+    localStorage.getItem(key) || "null"
+  );
+
+  return Array.isArray(value) ? value : fallback;
+}
+
+function loadOrders() {
+  const regular = readStorage(ORDER_KEY).map(order => ({
+    ...order,
+    id: order.id || order._id,
+    source: ORDER_KEY,
+    type: "Regular Order",
+    customer: order.customerName || "Customer",
+    hotel: order.hotelName ||
+      order.items?.[0]?.hotelName ||
+      "Not recorded",
+    itemCount: (order.items || []).reduce(
+      (sum, item) => sum + Number(item.quantity || 1),
+      0
+    ),
+    amount: money(order.totalAmount),
+    method: "Delivery",
+    status: order.status || order.orderStatus || "Pending",
+    time: order.createdAt
+      ? new Date(order.createdAt).toLocaleString("en-IN")
+      : "Not recorded"
+  }));
+
+  const rescue = readStorage(RESCUE_KEY).map(order => ({
+    ...order,
+    id: order.id || order._id,
+    source: RESCUE_KEY,
+    type: "Food Rescue",
+    customer: order.customer?.name ||
+      order.customerName || "Customer",
+    email: order.customer?.email || order.email,
+    phone: order.customer?.phone || order.phone,
+    hotel: order.pickupSlot?.hotelName ||
+      order.hotelName || "Not recorded",
+    itemCount: (order.items || []).reduce(
+      (sum, item) => sum + Number(item.quantity || 1),
+      0
+    ),
+    amount: money(
+      order.totalAmount ??
+      (order.items || []).reduce(
+        (sum, item) =>
+          sum + Number(item.price ?? item.rescuePrice ?? 0) *
+          Number(item.quantity || 1),
+        0
+      )
+    ),
+    method: "Pickup",
+    status: order.status || "Reserved",
+    time: order.createdAt
+      ? new Date(order.createdAt).toLocaleString("en-IN")
+      : "Not recorded"
+  }));
+
+  const demo = readStorage(DEMO_KEY, adminOrders).map(order => ({
+    ...order,
+    source: DEMO_KEY,
+    type: "Demo Order",
+    itemCount: order.items
+  }));
+
+  return [...regular, ...rescue, ...demo];
+}
+
+export default function AdminOrders() {
+  const [orders, setOrders] = useState([]);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("All statuses");
+  const [type, setType] = useState("All orders");
+  const [selected, setSelected] = useState(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  function refreshOrders() {
+    try {
+      setOrders(loadOrders());
+      setError("");
+    } catch {
+      setError("Unable to read saved orders.");
+    }
+  }
+
+  useEffect(() => {
+    refreshOrders();
+
+    window.addEventListener("storage", refreshOrders);
+    window.addEventListener("focus", refreshOrders);
+
+    const timer = setInterval(refreshOrders, 3000);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("storage", refreshOrders);
+      window.removeEventListener("focus", refreshOrders);
+    };
+  }, []);
+
+  const filtered = orders.filter(order =>
+    `${order.id} ${order.customer} ${order.hotel}`
+      .toLowerCase()
+      .includes(query.toLowerCase()) &&
+    (status === "All statuses" || order.status === status) &&
+    (type === "All orders" || order.type === type)
+  );
+
+  const activeOrder = orders.find(order =>
+    selected &&
+    order.id === selected.id &&
+    order.source === selected.source
+  );
+
+  const pendingCount = orders.filter(order =>
+    ["Pending", "Reserved"].includes(order.status)
+  ).length;
+
+  const completedCount = orders.filter(order =>
+    ["Delivered", "Collected", "Completed"].includes(order.status)
+  ).length;
+
+  const completionRate = orders.length
+    ? Math.round(completedCount / orders.length * 100)
+    : 0;
+
+  function nextStatus(order) {
+    const flow = order.source === RESCUE_KEY
+      ? rescueFlow
+      : regularFlow;
+
+    const index = flow.indexOf(order.status);
+
+    return index >= 0 ? flow[index + 1] : null;
+  }
+
+  function updateStatus(order, newStatus) {
+    setError("");
+    setMessage("");
+
+    if (order.source === RESCUE_KEY) {
+      setError("Rescue orders must be managed through the rescue workflow.");
+      return;
+    }
+
+    try {
+      const saved = readStorage(
+        order.source,
+        order.source === DEMO_KEY ? adminOrders : []
+      );
+
+      const current = saved.find(item =>
+        (item.id || item._id) === order.id
+      );
+
+      if (!current) {
+        setError("Order no longer exists.");
+        return;
+      }
+
+      const currentStatus =
+        current.status || current.orderStatus || "Pending";
+
+      if (currentStatus !== order.status) {
+        refreshOrders();
+        setError("Order status has changed. Please try again.");
+        return;
+      }
+
+      const allowed =
+        newStatus === nextStatus(order) ||
+        (
+          newStatus === "Cancelled" &&
+          ["Pending", "Confirmed"].includes(currentStatus)
+        );
+
+      if (!allowed) {
+        setError("This status change is not allowed.");
+        return;
+      }
+
+      const updated = saved.map(item =>
+        (item.id || item._id) === order.id
+          ? {
+              ...item,
+              status: newStatus,
+              orderStatus: newStatus,
+              updatedAt: new Date().toISOString(),
+              ...(newStatus === "Cancelled"
+                ? { cancelledAt: new Date().toISOString() }
+                : {})
+            }
+          : item
+      );
+
+      localStorage.setItem(
+        order.source,
+        JSON.stringify(updated)
+      );
+
+      refreshOrders();
+      setMessage("Order status updated successfully!");
+
+    } catch {
+      setError("Unable to save order status.");
+    }
+  }
+
+  function cancelOrder(order) {
+    if (window.confirm(`Cancel order ${order.id}?`)) {
+      updateStatus(order, "Cancelled");
+    }
+  }
+
+
+  function editOrder(order) {
+    if (
+      order.source !== ORDER_KEY ||
+      !["Pending", "Confirmed"].includes(order.status)
+    ) {
+      alert("Only pending or confirmed regular orders can be edited.");
+      return;
+    }
+
+    const name = window.prompt(
+      "Customer name:",
+      order.customer || ""
+    );
+
+    if (name === null) return;
+
+    const email = window.prompt(
+      "Email:",
+      order.email || ""
+    );
+
+    if (email === null) return;
+
+    const phone = window.prompt(
+      "Phone number:",
+      order.phone || ""
+    );
+
+    if (phone === null) return;
+
+    const address = window.prompt(
+      "Delivery address:",
+      order.deliveryAddress || ""
+    );
+
+    if (address === null) return;
+
+    if (
+      !name.trim() ||
+      !address.trim() ||
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim()) ||
+      !/^[6-9]\\d{9}$/.test(phone.trim())
+    ) {
+      alert("Please enter valid customer details.");
+      return;
+    }
+
+    try {
+      const saved = readStorage(ORDER_KEY);
+
+      const current = saved.find(
+        item => (item.id || item._id) === order.id
+      );
+
+      if (
+        !current ||
+        !["Pending", "Confirmed"].includes(
+          current.status || current.orderStatus
+        )
+      ) {
+        alert("This order can no longer be edited.");
+        return;
+      }
+
+      const updated = saved.map(item =>
+        (item.id || item._id) === order.id
+          ? {
+              ...item,
+              customerName: name.trim(),
+              email: email.trim(),
+              phone: phone.trim(),
+              deliveryAddress: address.trim(),
+              updatedAt: new Date().toISOString()
+            }
+          : item
+      );
+
+      localStorage.setItem(
+        ORDER_KEY,
+        JSON.stringify(updated)
+      );
+
+      refreshOrders();
+      setMessage("Order details updated successfully!");
+
+    } catch {
+      setError("Unable to update order.");
+    }
+  }
+
+  function deleteOrder(order) {
+    if (
+      order.source === RESCUE_KEY ||
+      order.status !== "Cancelled"
+    ) {
+      alert("Only cancelled regular or demo orders can be deleted.");
+      return;
+    }
+
+    if (!window.confirm(
+      `Permanently delete order ${order.id}?`
+    )) return;
+
+    try {
+      const saved = readStorage(
+        order.source,
+        order.source === DEMO_KEY ? adminOrders : []
+      );
+
+      const current = saved.find(
+        item => (item.id || item._id) === order.id
+      );
+
+      if (
+        !current ||
+        (current.status || current.orderStatus) !== "Cancelled"
+      ) {
+        alert("This order cannot be deleted.");
+        return;
+      }
+
+      const updated = saved.filter(
+        item => (item.id || item._id) !== order.id
+      );
+
+      localStorage.setItem(
+        order.source,
+        JSON.stringify(updated)
+      );
+
+      setSelected(null);
+      refreshOrders();
+      setMessage("Order deleted successfully!");
+
+    } catch {
+      setError("Unable to delete order.");
+    }
+  }
+
+  function reorder(order) {
+    if (
+      order.source !== ORDER_KEY ||
+      !Array.isArray(order.items) ||
+      order.items.length === 0
+    ) {
+      alert("Food details are not available for reorder.");
+      return;
+    }
+
+    alert(
+      "Please select these food items again from the current Food Menu to confirm price and availability."
+    );
+
+    window.location.href = "/food-menu";
+  }
+
+  function downloadCSV() {
+    const escapeCSV = value => {
+      let text = String(value ?? "");
+
+      if (/^[\s]*[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
+
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const data = [
+      [
+        "Order ID",
+        "Customer",
+        "Hotel",
+        "Order Type",
+        "Items",
+        "Amount",
+        "Fulfilment",
+        "Status"
+      ],
+      ...filtered.map(order => [
+        order.id,
+        order.customer,
+        order.hotel,
+        order.type,
+        order.itemCount,
+        order.amount,
+        order.method,
+        order.status
+      ])
+    ];
+
+    const csv = data.map(row =>
+      row.map(escapeCSV).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(
+      ["\uFEFF", csv],
+      { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "FoodSphere-Orders.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <div className="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-10">
+
+      <AdminPageHeader
+        eyebrow="ORDER OPERATIONS"
+        title="Orders"
+        description="Monitor and manage regular and rescue orders."
+        actions={
+          <button
+            type="button"
+            onClick={downloadCSV}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-gray-300"
+          >
+            <Download size={17} />
+            Download CSV
+          </button>
+        }
+      />
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+
+        <MiniStat
+          label="Total Orders"
+          value={String(orders.length)}
+          detail="Saved and demo orders"
+          icon={ShoppingBag}
+        />
+
+        <MiniStat
+          label="Awaiting Action"
+          value={String(pendingCount)}
+          detail="Pending and reserved"
+          icon={Clock}
+          tone="amber"
+        />
+
+        <MiniStat
+          label="Completion Rate"
+          value={`${completionRate}%`}
+          detail="All listed orders"
+          icon={CheckCircle2}
+          tone="green"
+        />
+
+      </div>
+
+      {message && (
+        <p className="mt-5 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-400">
+          {message}
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-5 text-sm text-red-400">
+          {error}
+        </p>
+      )}
+
+      <AdminPanel className="mt-6 overflow-hidden">
+
+        <div className="flex flex-wrap gap-3 border-b border-white/10 p-4">
+
+          <AdminSearch
+            value={query}
+            onChange={setQuery}
+            placeholder="Search order, customer, or hotel"
+          />
+
+          <AdminSelect
+            value={status}
+            onChange={setStatus}
+            options={[
+              "All statuses",
+              ...new Set(orders.map(order => order.status))
+            ]}
+          />
+
+          <AdminSelect
+            value={type}
+            onChange={setType}
+            options={[
+              "All orders",
+              "Regular Order",
+              "Food Rescue",
+              "Demo Order"
+            ]}
+          />
+
+        </div>
+
+        
+        
+        {/* PREMIUM ORDER TABLE */}
+
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+
+          <div>
+            <h2 className="text-lg font-bold text-white">
+              Recent Orders
+            </h2>
+
+            <p className="mt-1 text-xs text-gray-500">
+              Manage and monitor customer orders
+            </p>
+          </div>
+
+          <span className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300">
+            {filtered.length} Orders
+          </span>
+
+        </div>
+
+        <div className="overflow-x-auto">
+
+          <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
+
+            <thead className="border-b border-white/10 bg-[#211820]">
+
+              <tr>
+
+                {[
+                  "Order ID",
+                  "Customer",
+                  "Partner Hotel",
+                  "Items",
+                  "Amount",
+                  "Fulfilment",
+                  "Status",
+                  "Actions"
+                ].map(header => (
+
+                  <th
+                    key={header}
+                    className="whitespace-nowrap px-4 py-5 text-[10px] font-bold uppercase tracking-wider text-gray-400"
+                  >
+                    {header}
+                  </th>
+
+                ))}
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {filtered.map((order, index) => (
+
+                <motion.tr
+                  key={`${order.source}-${order.id}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: Math.min(index * 0.025, 0.25)
+                  }}
+                  className="border-b border-white/5 transition-colors hover:bg-red-500/[0.035]"
+                >
+
+                  {/* ORDER ID */}
+
+                  <td className="px-4 py-5">
+
+                    <div className="flex items-center gap-3">
+
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-500/15 bg-red-500/10 text-red-400">
+                        <ShoppingBag size={17} />
+                      </div>
+
+                      <div>
+
+                        <p className="whitespace-nowrap text-xs font-bold text-white">
+                          {order.id}
+                        </p>
+
+                        <p className="mt-1 text-[10px] text-gray-500">
+                          {order.time}
+                        </p>
+
+                        <p className="mt-1 text-[10px] font-semibold text-red-300">
+                          {order.type}
+                        </p>
+
+                      </div>
+
+                    </div>
+
+                  </td>
+
+                  {/* CUSTOMER */}
+
+                  <td className="px-4 py-5">
+
+                    <div className="flex items-center gap-2">
+
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 text-xs font-bold text-gray-300">
+
+                        {String(order.customer || "?")
+                          .charAt(0)
+                          .toUpperCase()}
+
+                      </div>
+
+                      <span className="font-medium text-gray-200">
+                        {order.customer}
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  {/* HOTEL */}
+
+                  <td className="max-w-[170px] px-4 py-5 text-xs text-gray-400">
+                    {order.hotel}
+                  </td>
+
+                  {/* ITEMS */}
+
+                  <td className="px-4 py-5">
+
+                    <span className="rounded-md bg-white/5 px-3 py-2 text-xs font-semibold text-gray-300">
+                      {order.itemCount}
+                    </span>
+
+                  </td>
+
+                  {/* AMOUNT */}
+
+                  <td className="whitespace-nowrap px-4 py-5 font-black text-white">
+                    {order.amount}
+                  </td>
+
+                  {/* FULFILMENT */}
+
+                  <td className="px-4 py-5">
+
+                    <div className="flex items-center gap-2 text-xs text-gray-400">
+
+                      {order.method === "Pickup"
+                        ? <Package size={15} />
+                        : <Truck size={15} />
+                      }
+
+                      {order.method}
+
+                    </div>
+
+                  </td>
+
+                  {/* STATUS */}
+
+                  <td className="whitespace-nowrap px-4 py-5">
+
+                    <StatusPill tone={adminStatusTone(order.status)}>
+                      {order.status}
+                    </StatusPill>
+
+                  </td>
+
+                  {/* ACTIONS */}
+
+                  <td className="px-4 py-5">
+
+                    <div className="flex items-center gap-2">
+
+                      {[
+                        {
+                          label: "View Details",
+                          color: "#d1d5db",
+                          path: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+                          disabled: false,
+                          action: () => {
+                            setError("");
+                            setMessage("");
+                            setSelected({
+                              id: order.id,
+                              source: order.source
+                            });
+                          }
+                        },
+                        {
+                          label: "Edit Order",
+                          color: "#93c5fd",
+                          path: "m16 3 5 5L8 21H3v-5L16 3Z M13 6l5 5",
+                          disabled:
+                            order.source !== ORDER_KEY ||
+                            !["Pending", "Confirmed"].includes(order.status),
+                          action: () => editOrder(order)
+                        },
+                        {
+                          label: "Order Again",
+                          color: "#86efac",
+                          path: "M20 7v5h-5 M4 17v-5h5 M6 7a8 8 0 0 1 14 5 M18 17a8 8 0 0 1-14-5",
+                          disabled:
+                            order.source !== ORDER_KEY ||
+                            !Array.isArray(order.items) ||
+                            !order.items.length,
+                          action: () => reorder(order)
+                        },
+                        {
+                          label: "Delete Order",
+                          color: "#fb7185",
+                          path: "M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 10v6 M14 10v6",
+                          disabled:
+                            order.source === RESCUE_KEY ||
+                            order.status !== "Cancelled",
+                          action: () => deleteOrder(order)
+                        }
+                      ].map(action => (
+
+                        <button
+                          key={action.label}
+                          type="button"
+                          title={action.label}
+                          aria-label={action.label}
+                          disabled={action.disabled}
+                          onClick={action.action}
+                          style={{
+                            background: "rgba(255,255,255,0.025)",
+                            border: "1px solid rgba(255,255,255,0.08)",
+                            boxShadow: "none",
+                            color: action.color,
+                            padding: 0,
+                            borderRadius: "9px"
+                          }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:scale-100"
+                        >
+
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d={action.path} />
+                          </svg>
+
+                        </button>
+
+                      ))}
+
+                    </div>
+
+                  </td>
+
+                </motion.tr>
+
+              ))}
+
+              {filtered.length === 0 && (
+
+                <tr>
+
+                  <td colSpan={8} className="py-20 text-center">
+
+                    <ShoppingBag
+                      size={40}
+                      className="mx-auto mb-4 text-red-400"
+                    />
+
+                    <p className="font-bold text-white">
+                      No orders found
+                    </p>
+
+                    <p className="mt-2 text-xs text-gray-500">
+                      Try changing your search or filters.
+                    </p>
+
+                  </td>
+
+                </tr>
+
+              )}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div className="flex items-center justify-between border-t border-white/5 px-5 py-4 text-xs text-gray-500">
+
+          <span>
+            Showing {filtered.length} of {orders.length} orders
+          </span>
+
+          <span>FoodSphere Order Management</span>
+
+        </div>
+
+      </AdminPanel>
+
+      {/* FULL SCREEN ORDER DETAILS */}
+
+      {activeOrder && createPortal(
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Order details"
+          onKeyDown={e => {
+            if (e.key === "Escape") setSelected(null);
+          }}
+          className="fixed inset-0 z-[9999] overflow-y-auto bg-[#100d10] text-white"
+        >
+
+          <div className="mx-auto max-w-[1400px] px-6 py-8 md:px-12">
+
+            <div className="mb-7 flex items-center justify-between">
+
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setSelected(null)}
+                className="flex items-center gap-3 rounded-xl border border-white/10 px-5 py-3 text-sm"
+              >
+                <ArrowLeft size={18} />
+                Back to Orders
+              </button>
+
+              <button
+                type="button"
+                aria-label="Close order details"
+                onClick={() => setSelected(null)}
+                className="rounded-xl bg-red-500/10 p-3 text-red-400"
+              >
+                <X size={24} />
+              </button>
+
+            </div>
+
+            <section className="rounded-3xl border border-red-500/20 bg-gradient-to-br from-[#40131f] via-[#21151d] to-[#151015] p-8 md:p-12">
+
+              <ShoppingBag size={40} className="mb-5 text-red-400" />
+
+              <p className="text-xs font-bold tracking-[3px] text-red-400">
+                ORDER DETAILS
+              </p>
+
+              <h1 className="mt-3 text-4xl font-black">
+                {activeOrder.id}
+              </h1>
+
+              <p className="mt-3 text-gray-400">
+                {activeOrder.type} · {activeOrder.time}
+              </p>
+
+              <div className="mt-5">
+                <StatusPill tone={adminStatusTone(activeOrder.status)}>
+                  {activeOrder.status}
+                </StatusPill>
+              </div>
+
+            </section>
+
+            <div className="mt-7 grid gap-5 sm:grid-cols-3">
+
+              {[
+                ["Total Items", activeOrder.itemCount, Package],
+                ["Total Amount", activeOrder.amount, CreditCard],
+                ["Fulfilment", activeOrder.method, Truck]
+              ].map(([label, value, Icon]) => (
+
+                <motion.div
+                  key={label}
+                  whileHover={{ y: -4 }}
+                  className="rounded-2xl border border-white/10 bg-[#21151d] p-6"
+                >
+                  <Icon size={27} className="mb-4 text-red-400" />
+                  <p className="text-sm text-gray-400">{label}</p>
+                  <h2 className="mt-3 text-3xl font-black">{value}</h2>
+                </motion.div>
+
+              ))}
+
+            </div>
+
+            <div className="mt-7 grid items-start gap-6 lg:grid-cols-2">
+
+              {/* CUSTOMER INFORMATION */}
+
+              <section className="rounded-3xl border border-white/10 bg-[#191419] p-7">
+
+                <h2 className="text-xl font-bold">
+                  Customer Information
+                </h2>
+
+                <div className="mt-6 space-y-4">
+
+                  {[
+                    ["Customer Name", activeOrder.customer, User],
+                    ["Email", activeOrder.email, Mail],
+                    ["Phone Number", activeOrder.phone, Phone],
+                    [
+                      "Delivery / Pickup Address",
+                      activeOrder.deliveryAddress ||
+                        activeOrder.pickupSlot?.address,
+                      MapPin
+                    ],
+                    ["Partner Hotel", activeOrder.hotel, Utensils],
+                    ["Payment Method", activeOrder.paymentMethod, CreditCard]
+                  ].map(([label, value, Icon]) => (
+
+                    <div
+                      key={label}
+                      className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.025] p-4"
+                    >
+
+                      <div className="rounded-xl bg-red-500/10 p-3 text-red-400">
+                        <Icon size={20} />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-xs text-gray-400">{label}</p>
+                        <p className="mt-1 break-words font-semibold">
+                          {value || "Not available"}
+                        </p>
+                      </div>
+
+                    </div>
+
+                  ))}
+
+                </div>
+
+              </section>
+
+              {/* FOOD ITEMS */}
+
+              <div className="space-y-6">
+
+                <section className="rounded-3xl border border-white/10 bg-[#191419] p-7">
+
+                  <h2 className="text-xl font-bold">
+                    Ordered Food Items
+                  </h2>
+
+                  <div className="mt-6 space-y-4">
+
+                    {Array.isArray(activeOrder.items) ? (
+
+                      activeOrder.items.map((item, index) => (
+
+                        <div
+                          key={index}
+                          className="rounded-2xl border border-white/10 p-4"
+                        >
+
+                          <div className="flex items-center gap-4">
+
+                            {item.image && (
+                              <img
+                                src={item.image}
+                                alt={item.foodName || item.name}
+                                className="h-16 w-16 rounded-xl object-cover"
+                              />
+                            )}
+
+                            <div className="flex-1">
+
+                              <p className="font-bold">
+                                {item.foodName || item.name}
+                              </p>
+
+                              <p className="mt-2 text-sm text-gray-400">
+                                Quantity: {item.quantity || 1}
+                              </p>
+
+                            </div>
+
+                            <p className="font-bold text-red-400">
+                              {money(
+                                Number(item.price ?? item.rescuePrice ?? 0) *
+                                Number(item.quantity || 1)
+                              )}
+                            </p>
+
+                          </div>
+
+                          {item.addons?.length > 0 && (
+
+                            <div className="mt-4 space-y-2 border-t border-white/10 pt-3">
+
+                              <p className="text-xs text-gray-400">
+                                Add-ons per meal
+                              </p>
+
+                              {item.addons.map((addon, i) => (
+                                <p key={i} className="text-sm text-gray-300">
+                                  {addon.name} × {addon.quantity || 1}
+                                </p>
+                              ))}
+
+                            </div>
+
+                          )}
+
+                        </div>
+
+                      ))
+
+                    ) : (
+
+                      <p className="text-sm text-gray-400">
+                        Individual food details are not available for this demo order.
+                      </p>
+
+                    )}
+
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+
+                    <span className="font-bold">Total Amount</span>
+
+                    <span className="text-2xl font-black text-red-400">
+                      {activeOrder.amount}
+                    </span>
+
+                  </div>
+
+                </section>
+
+                {/* ORDER MANAGEMENT */}
+
+                <section className="rounded-3xl border border-red-500/20 bg-[#21151d] p-7">
+
+                  <h2 className="text-xl font-bold">
+                    Order Management
+                  </h2>
+
+                  <p className="mt-4 text-sm text-gray-400">
+                    Current status: {activeOrder.status}
+                  </p>
+
+                  {activeOrder.source === RESCUE_KEY ? (
+
+                    <p className="mt-5 text-sm text-amber-400">
+                      Manage rescue status through the rescue order workflow.
+                    </p>
+
+                  ) : (
+
+                    <div className="mt-6 space-y-3">
+
+                      {nextStatus(activeOrder) && (
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateStatus(
+                              activeOrder,
+                              nextStatus(activeOrder)
+                            )
+                          }
+                          className="w-full rounded-xl bg-gradient-to-r from-red-700 to-red-500 px-5 py-4 font-bold text-white"
+                        >
+                          Mark as {nextStatus(activeOrder)}
+                        </button>
+
+                      )}
+
+                      {["Pending", "Confirmed"].includes(activeOrder.status) && (
+
+                        <button
+                          type="button"
+                          onClick={() => cancelOrder(activeOrder)}
+                          style={{
+                            background: "rgba(239,68,68,0.08)",
+                            border: "1px solid rgba(239,68,68,0.25)",
+                            boxShadow: "none"
+                          }}
+                          className="w-full rounded-xl px-5 py-4 font-bold text-red-400"
+                        >
+                          Cancel Order
+                        </button>
+
+                      )}
+
+                    </div>
+
+                  )}
+
+                  {message && (
+                    <p className="mt-4 text-sm text-green-400">
+                      {message}
+                    </p>
+                  )}
+
+                  {error && (
+                    <p role="alert" className="mt-4 text-sm text-red-400">
+                      {error}
+                    </p>
+                  )}
+
+                </section>
+
+              </div>
+
+            </div>
+
+            <div className="mt-8 border-t border-white/10 py-7 text-sm text-gray-500">
+              FoodSphere · Order Operations · Local Demo
+            </div>
+
+          </div>
+
+        </motion.div>,
+
+        document.body
+      )}
+
+    </div>
+  );
+}
